@@ -24,8 +24,10 @@ pub(all) struct Report {
 ///|
 /// Validate CSV text. `tolerance` is the relative band for metric
 /// comparison (default 1%). Expected columns (aliases in brackets):
-/// date [day], impressions [impr], clicks, spend [cost],
-/// revenue (optional), and optionally reported ctr/cpc/cpm/roas.
+/// date [day, 日期], impressions [impr, 展示, 展示量],
+/// clicks [点击, 点击量], spend [cost, 花费, 消耗],
+/// revenue [收入, 转化价值] (optional), and optionally
+/// reported ctr/cpc/cpm/roas.
 pub fn validate_csv(input : String, tolerance~ : Double = 0.01) -> Report {
   let rows = parse_csv(input)
   let issues : Array[Issue] = []
@@ -41,11 +43,11 @@ pub fn validate_csv(input : String, tolerance~ : Double = 0.01) -> Report {
     return { total_rows: 0, issues }
   }
   let headers = rows[0].map(fn(h) { lower(trim_field(h)) })
-  let date_col = column_index(headers, ["date", "day"])
-  let impressions_col = column_index(headers, ["impressions", "impr"])
-  let clicks_col = column_index(headers, ["clicks"])
-  let spend_col = column_index(headers, ["spend", "cost"])
-  let revenue_col = column_index(headers, ["revenue"])
+  let date_col = column_index(headers, ["date", "day", "日期"])
+  let impressions_col = column_index(headers, ["impressions", "impr", "展示", "展示量"])
+  let clicks_col = column_index(headers, ["clicks", "点击", "点击量"])
+  let spend_col = column_index(headers, ["spend", "cost", "花费", "消耗"])
+  let revenue_col = column_index(headers, ["revenue", "收入", "转化价值"])
   let required = [
     ("date", date_col),
     ("impressions", impressions_col),
