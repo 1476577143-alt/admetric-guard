@@ -1,0 +1,2 @@
+// Library package: CSV parsing, metric recomputation, anomaly rules and
+// JSON report rendering. Zero external dependencies.
