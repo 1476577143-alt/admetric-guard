@@ -1,16 +1,21 @@
 ///|
 /// Multi-platform column recognition and report merging.
 ///
-/// Meta, TikTok and Google exports name the same numbers differently
-/// ("Amount spent (USD)" vs "Cost" vs 消耗金额, "Link clicks" vs
-/// 点击次数, ...). This module recognises the common export headers
-/// of the three platforms (plus Chinese headers) and rewrites any of
-/// them into one canonical CSV:
-///   date,campaign,impressions,clicks,spend,revenue,conversions,platform
-/// so validation, summaries, ranking and alerts all run on one shape.
-/// Several files merge into a single canonical table; the campaign
-/// name is prefixed with its platform ("Meta · 单只款") so identical
-/// names from different platforms never silently merge.
+/// Domestic and overseas platforms name the same numbers differently
+/// ("Amount spent (USD)" vs "Cost" vs 消耗金额 vs 消费, "Link clicks"
+/// vs 点击次数 vs 商品点击次数, ...). This module recognises the
+/// common export headers of 巨量千川/巨量引擎/磁力引擎/腾讯广告/
+/// 小红书聚光/百度营销/淘宝万相台/京东京准通/拼多多 and Meta/
+/// TikTok Ads/Google Ads/Amazon Ads/Shopee Ads/Lazada Sponsored/
+/// Shopify (plus generic Chinese/English headers) and rewrites any
+/// of them into one canonical CSV carrying platform, currency,
+/// category and the platform-specific counts (orders, add-to-cart,
+/// favourites, interactions, video views, checkouts) that each
+/// platform's own analysis needs. Unrecognised exports fall back to
+/// the generic aliases. Several files merge into one canonical
+/// table; campaign names are prefixed with their platform
+/// ("Meta · 单只款") so identical names never silently merge, and
+/// CNY and USD rows keep their own currency for separate totals.
 
 ///|
 /// Canonical field -> recognised export headers. Matching ignores
@@ -21,41 +26,89 @@ fn column_aliases(field : String) -> Array[String] {
     "date" =>
       [
         "date", "day", "reporting starts", "reporting start", "日期", "投放日期",
-        "数据日期",
+        "数据日期", "时间", "统计日期", "开始日期", "报表日期", "投放时间",
       ]
     "campaign" =>
       [
         "campaign", "campaign name", "ad group", "adgroup", "ad group name", "ad set name",
-        "adset name", "group", "广告组", "广告组名称", "广告系列", "广告系列名称",
-        "系列名称", "广告计划", "广告计划名称", "推广计划", "推广计划名称",
+        "adset name", "group", "ad name", "product name", "session campaign",
+        "sponsored campaign", "keyword", "search term", "search keyword",
+        "广告组", "广告组名称", "广告系列", "广告系列名称", "系列名称",
+        "广告计划", "广告计划名称", "推广计划", "推广计划名称", "计划名称",
+        "计划", "广告名称", "推广单元", "单元名称", "关键词", "搜索词",
+        "商品名称", "宝贝名称", "笔记标题", "直播间名称",
       ]
     "impressions" =>
       [
-        "impressions", "impr", "impression", "展示", "展示量", "展示次数",
-        "曝光", "曝光量", "曝光次数",
+        "impressions", "impr", "impression", "sessions", "online store sessions",
+        "展示", "展示量", "展示次数", "展示数", "展现量", "展现次数",
+        "曝光", "曝光量", "曝光次数", "封面曝光量", "商品曝光量", "访客数",
       ]
     "clicks" =>
       [
         "clicks", "link clicks", "clicks all", "all clicks", "点击", "点击量",
-        "点击次数", "链接点击", "链接点击次数",
+        "点击次数", "点击数", "链接点击", "链接点击次数", "商品点击次数",
+        "商品点击量", "笔记点击量", "封面点击量",
       ]
     "spend" =>
       [
         "spend", "cost", "amount spent", "amount spent usd", "amount spent cny",
-        "total cost", "花费", "消耗", "费用", "花费金额", "消耗金额",
-        "总花费", "广告花费",
+        "total cost", "expense", "ad spend", "total spend", "花费", "消耗",
+        "费用", "花费金额", "消耗金额", "总花费", "广告花费", "消费",
+        "总消耗", "总消费", "广告消耗", "消耗元", "花费元", "消费元",
       ]
     "revenue" =>
       [
         "revenue", "conversion value", "conversions value", "total conversion value",
-        "purchase conversion value", "purchases conversion value", "收入", "转化价值",
-        "购买转化价值", "总收入", "成交金额",
+        "purchase conversion value", "purchases conversion value", "gmv",
+        "7 day total sales", "total sales", "sales amount", "收入", "转化价值",
+        "购买转化价值", "总收入", "成交金额", "总成交金额", "交易额",
+        "支付金额", "订单金额", "销售额",
       ]
     "conversions" =>
       [
-        "conversions", "conversion", "purchases", "purchase", "add to cart", "adds to cart",
-        "addtocart", "转化", "转化次数", "购买", "购买次数", "加购",
-        "加购次数", "成交订单数", "订单数",
+        "conversions", "conversion", "purchases", "purchase", "转化", "转化次数",
+        "转化量", "转化数", "购买", "购买次数", "支付订单数",
+      ]
+    "orders" =>
+      [
+        "orders", "total orders", "7 day total orders", "7 day total orders #",
+        "成交订单数", "成交笔数", "成交订单量", "订单量", "订单数",
+        "直播成交订单数", "支付成交订单数",
+      ]
+    "add_to_cart" =>
+      [
+        "add to cart", "adds to cart", "addtocart", "added to cart",
+        "加购", "加购次数", "加购数", "加购量", "商品加购数", "加购物车数",
+      ]
+    "favorites" =>
+      [
+        "favorites", "favourites", "wishlist adds", "收藏", "收藏数",
+        "收藏量", "收藏宝贝数", "商品收藏数",
+      ]
+    "interactions" =>
+      [
+        "interactions", "engagements", "post engagements", "互动量", "互动次数",
+        "私信开口数", "私信数",
+      ]
+    "video_views" =>
+      [
+        "video views", "live views", "视频播放量", "播放量", "播放次数",
+        "直播观看人数", "观看人数", "直播间观看人数",
+      ]
+    "video_3s" =>
+      [
+        "6-second video views", "3-second video views", "video views at 3 seconds",
+        "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量",
+      ]
+    "video_complete" =>
+      [
+        "video completions", "100% video views", "完播量", "完播次数", "完播人数",
+      ]
+    "checkouts" =>
+      [
+        "checkouts initiated", "initiate checkout", "initiated checkouts",
+        "发起结账", "结账次数", "发起结账次数",
       ]
     _ => []
   }
@@ -75,7 +128,10 @@ fn header_key(s : String) -> String {
       c != '(' &&
       c != ')' &&
       c != '（' &&
-      c != '）' {
+      c != '）' &&
+      c != '%' &&
+      c != '#' &&
+      c != '/' {
       out.write_char(c)
     }
   }
@@ -108,27 +164,83 @@ pub fn detect_platform(input : String) -> String {
   }
   let keys = rows[0].map(fn(h) { header_key(h) })
   let has = fn(name : String) { keys.contains(header_key(name)) }
-  if has("amount spent") ||
-    has("link clicks") ||
-    has("ad set name") ||
-    has("reporting starts") {
+  let has_any = fn(names : Array[String]) {
+    names.any(fn(n) { keys.contains(header_key(n)) })
+  }
+  if has_any(["total sales", "online store sessions", "average order value"]) &&
+    has_any(["sessions", "online store sessions", "orders", "total sales"]) {
+    "Shopify"
+  } else if has_any([
+    "total advertising cost of sales", "acos", "7 day total sales",
+    "7 day total orders",
+  ]) {
+    "Amazon Ads"
+  } else if has("gmv") && has_any(["expense", "ad name", "product ads", "orders"]) {
+    "Shopee Ads"
+  } else if has_any(["lazada", "sponsored discovery", "sponsored campaign"]) {
+    "Lazada Sponsored"
+  } else if has_any(["amount spent", "link clicks", "ad set name", "reporting starts"]) {
     "Meta"
-  } else if has("广告计划名称") ||
-    has("消耗金额") ||
-    has("展示次数") ||
-    has("点击次数") {
+  } else if has_any(["支付roi", "成交roi", "直播间名称", "千川"]) ||
+    (has("商品点击次数") && has_any(["成交订单数", "成交金额"])) {
+    "巨量千川"
+  } else if has_any(["封面点击量", "封面曝光量", "磁力", "快手"]) ||
+    (has_any(["直播观看人数", "直播间观看人数"]) && has("曝光量")) {
+    "磁力引擎"
+  } else if has_any(["千次曝光价格", "腾讯广告", "朋友圈"]) {
+    "腾讯广告"
+  } else if has_any(["私信开口数", "笔记点击量", "聚光", "小红书"]) ||
+    (has("互动量") && has("展现量")) {
+    "小红书聚光"
+  } else if has_any(["收藏宝贝数", "宝贝名称", "万相台"]) {
+    "淘宝万相台"
+  } else if has_any(["成交订单量", "投产比", "京准通"]) {
+    "京东京准通"
+  } else if has_any(["拼多多", "多多搜索"]) ||
+    (has("平均点击花费") && has("交易额")) {
+    "拼多多"
+  } else if has_any(["百度", "推广单元"]) ||
+    (has_any(["关键词", "搜索词"]) && has("展现量") && has("消费")) {
+    "百度营销"
+  } else if has_any(["展示数", "点击数", "巨量引擎"]) ||
+    (has_any(["3秒播放量", "3s播放量"]) && has_any(["转化数", "消耗"])) {
+    "巨量引擎"
+  } else if has_any(["video views", "cost per result", "6-second video views"]) &&
+    has_any(["cost", "campaign name"]) {
+    "TikTok Ads"
+  } else if has("广告计划名称") && has("消耗金额") &&
+    has("展示次数") && has("点击次数") {
     "TikTok"
   } else if has("cost") &&
-    (
-      has("impr") ||
-      has("ad group") ||
-      has("conv value") ||
-      has("conversions value")
-    ) {
+    has_any(["impr", "ad group", "conv value", "conversions value", "keyword", "search term"]) {
     "Google"
+  } else if has("曝光量") && has("平均点击价格") && has("转化量") {
+    "腾讯广告"
   } else {
     ""
   }
+}
+
+///|
+/// Currency of an export: explicit header markers win (USD / $ /
+/// 美元, CNY / RMB / ¥ / 元), otherwise the platform default.
+/// "" when neither says (generic exports) — totals then stay in
+/// their own unlabelled bucket instead of mixing with CNY/USD.
+pub fn detect_currency(input : String, platform : String) -> String {
+  let rows = parse_csv(input)
+  if rows.length() > 0 {
+    let joined = join_text(rows[0], " ")
+    let key = header_key(joined)
+    if key.contains("usd") || joined.contains("$") || joined.contains("美元") {
+      return "USD"
+    }
+    if key.contains("cny") || key.contains("rmb") || joined.contains("¥") ||
+      joined.contains("￥") || joined.contains("人民币") ||
+      joined.contains("（元）") || joined.contains("(元)") {
+      return "CNY"
+    }
+  }
+  platform_profile(platform).currency
 }
 
 ///|
@@ -165,7 +277,7 @@ pub fn merge_csvs(inputs : Array[String]) -> String {
 
 ///|
 fn canonical_header() -> String {
-  "date,campaign,impressions,clicks,spend,revenue,conversions,platform"
+  "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts"
 }
 
 ///|
@@ -184,11 +296,22 @@ fn normalize_csv_as(
   let impressions_col = field_column(headers, "impressions")
   let clicks_col = field_column(headers, "clicks")
   let spend_col = field_column(headers, "spend")
-  if date_col < 0 || impressions_col < 0 || clicks_col < 0 || spend_col < 0 {
+  if date_col < 0 || impressions_col < 0 {
     return input
   }
+  // Shopify-style store reports have sessions/orders/sales but no
+  // ad clicks or spend; orders stand in for clicks and spend is 0
+  // so the order-conversion analysis can run on the same shape.
+  let orders_col = field_column(headers, "orders")
   let revenue_col = field_column(headers, "revenue")
   let conversions_col = field_column(headers, "conversions")
+  let extra_fields = [
+    "add_to_cart", "favorites", "interactions", "video_views", "video_3s",
+    "video_complete", "checkouts",
+  ]
+  let extra_cols = extra_fields.map(fn(f) { field_column(headers, f) })
+  let profile = platform_profile(platform)
+  let currency = detect_currency(input, platform)
   // Reported metric columns only under their exact short names:
   // platform CTR/CPC definitions differ (all clicks vs link clicks),
   // so comparing those would produce false mismatches.
@@ -205,29 +328,43 @@ fn normalize_csv_as(
   while r < rows.length() {
     let row = rows[r]
     let mut campaign = cell(row, campaign_col)
-    if prefix_platform && platform != "" && campaign != "" {
+    if campaign == "" {
+      campaign = "全部广告"
+    }
+    if prefix_platform && platform != "" {
       campaign = platform + " · " + campaign
+    }
+    let clicks_text = if clicks_col >= 0 {
+      cell(row, clicks_col)
+    } else if orders_col >= 0 {
+      cell(row, orders_col)
+    } else {
+      ""
+    }
+    let spend_text = if spend_col >= 0 {
+      cell(row, spend_col)
+    } else {
+      "0"
     }
     let fields = [
       normalize_date(cell(row, date_col)),
       campaign,
       cell(row, impressions_col),
-      cell(row, clicks_col),
-      cell(row, spend_col),
-      if revenue_col >= 0 {
-        cell(row, revenue_col)
-      } else {
-        ""
-      },
-      if conversions_col >= 0 {
-        cell(row, conversions_col)
-      } else {
-        ""
-      },
+      clicks_text,
+      spend_text,
+      if revenue_col >= 0 { cell(row, revenue_col) } else { "" },
+      if conversions_col >= 0 { cell(row, conversions_col) } else { "" },
       platform,
+      currency,
+      profile.category,
+      if orders_col >= 0 { cell(row, orders_col) } else { "" },
     ]
     out.write_char('\n')
     out.write_string(join_csv_row(fields))
+    for col in extra_cols {
+      out.write_char(',')
+      out.write_string(csv_escape(if col >= 0 { cell(row, col) } else { "" }))
+    }
     if has_metrics {
       for col in metric_cols {
         out.write_char(',')
@@ -244,7 +381,29 @@ fn normalize_csv_as(
 /// YYYY/MM/DD and English "Dec 1, 2026" / "1 Dec 2026" (Google).
 /// Anything else is returned as-is for the validator to flag.
 fn normalize_date(text : String) -> String {
-  let t = trim_field(text)
+  let raw = trim_field(text)
+  // "2026-12-01 00:00:00" and "2026年12月1日" both occur in
+  // domestic exports.
+  let first_token = split_char(raw, ' ')[0]
+  let no_time = if first_token.contains("-") || first_token.contains("/") {
+    first_token
+  } else {
+    raw
+  }
+  let t = no_time
+    .replace(old="年", new="-")
+    .replace(old="月", new="-")
+    .replace(old="日", new="")
+  let dash = split_char(t, '-')
+  if dash.length() == 3 {
+    match (parse_uint(dash[0]), parse_uint(dash[1]), parse_uint(dash[2])) {
+      (Some(y), Some(m), Some(d)) =>
+        if y > 31 {
+          return y.to_string() + "-" + pad2(m) + "-" + pad2(d)
+        }
+      _ => ()
+    }
+  }
   let slash = split_char(t, '/')
   if slash.length() == 3 {
     match (parse_uint(slash[0]), parse_uint(slash[1]), parse_uint(slash[2])) {

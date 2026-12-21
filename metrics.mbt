@@ -58,7 +58,20 @@ pub fn within_tolerance(
 /// (divided by 100) and scientific notation. Returns `None` for
 /// anything else, including empty strings.
 pub fn parse_number(raw : String) -> Double? {
-  let chars = trim_field(raw).to_array()
+  // Currency markers ride along in many exports ("¥1,234", "$90",
+  // "90 USD", "90元"); they carry no numeric meaning here — the
+  // currency itself is tracked separately per platform/file.
+  let cleaned = trim_field(raw)
+    .replace(old="¥", new="")
+    .replace(old="￥", new="")
+    .replace(old="$", new="")
+    .replace(old="€", new="")
+    .replace(old="£", new="")
+    .replace(old="USD", new="")
+    .replace(old="CNY", new="")
+    .replace(old="RMB", new="")
+    .replace(old="元", new="")
+  let chars = trim_field(cleaned).to_array()
   let mut end = chars.length()
   let mut percent = false
   if end > 0 && chars[end - 1] == '%' {
