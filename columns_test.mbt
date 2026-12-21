@@ -65,3 +65,23 @@ test "normalize_csv keeps reported metric columns for validation" {
   let report = validate_csv(normalized)
   assert_true(report.issues.any(fn(i) { i.kind == "metric_mismatch" }))
 }
+
+///|
+test "merged canonical funnel and video columns survive re-analysis" {
+  let meta =
+    "Reporting starts,Campaign name,Impressions,Link clicks,Amount spent (USD),Adds to cart,Checkouts initiated,Purchases,Purchase conversion value\n" +
+    "2026-12-01,Single,20000,500,100,80,40,25,500\n" +
+    "2026-12-02,Single,20000,500,100,80,40,25,500\n"
+  let insights = insights_csv(merge_csvs([meta]))
+  assert_true(insights.ranking[0].checkouts == 80.0)
+  assert_true(
+    !insights.ranking[0].flags.any(fn(f) { f.contains("漏斗断在结账") }),
+  )
+  let canonical =
+    "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts\n" +
+    "2026-12-01,Creative,20000,500,100,500,25,Meta,USD,海外信息流,25,80,0,0,10000,4000,1000,40\n"
+  let canonical_insights = insights_csv(canonical)
+  assert_true(canonical_insights.ranking[0].video_3s == 4000.0)
+  assert_true(canonical_insights.ranking[0].video_complete == 1000.0)
+  assert_true(canonical_insights.ranking[0].checkouts == 40.0)
+}

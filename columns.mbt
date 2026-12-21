@@ -98,17 +98,19 @@ fn column_aliases(field : String) -> Array[String] {
       ]
     "video_3s" =>
       [
-        "6-second video views", "3-second video views", "video views at 3 seconds",
-        "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量",
+        "video_3s", "video 3s", "6-second video views", "3-second video views",
+        "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数",
+        "3秒完播量",
       ]
     "video_complete" =>
       [
-        "video completions", "100% video views", "完播量", "完播次数", "完播人数",
+        "video_complete", "video complete", "video completions",
+        "100% video views", "完播量", "完播次数", "完播人数",
       ]
     "checkouts" =>
       [
-        "checkouts initiated", "initiate checkout", "initiated checkouts",
-        "发起结账", "结账次数", "发起结账次数",
+        "checkouts", "checkouts initiated", "initiate checkout",
+        "initiated checkouts", "发起结账", "结账次数", "发起结账次数",
       ]
     _ => []
   }

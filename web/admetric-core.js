@@ -1583,13 +1583,13 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15column__aliases(field) {
       return new _M0TPB5ArrayGsE(["video views", "live views", "视频播放量", "播放量", "播放次数", "直播观看人数", "观看人数", "直播间观看人数"], 8);
     }
     case "video_3s": {
-      return new _M0TPB5ArrayGsE(["6-second video views", "3-second video views", "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量"], 7);
+      return new _M0TPB5ArrayGsE(["video_3s", "video 3s", "6-second video views", "3-second video views", "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量"], 9);
     }
     case "video_complete": {
-      return new _M0TPB5ArrayGsE(["video completions", "100% video views", "完播量", "完播次数", "完播人数"], 5);
+      return new _M0TPB5ArrayGsE(["video_complete", "video complete", "video completions", "100% video views", "完播量", "完播次数", "完播人数"], 7);
     }
     case "checkouts": {
-      return new _M0TPB5ArrayGsE(["checkouts initiated", "initiate checkout", "initiated checkouts", "发起结账", "结账次数", "发起结账次数"], 6);
+      return new _M0TPB5ArrayGsE(["checkouts", "checkouts initiated", "initiate checkout", "initiated checkouts", "发起结账", "结账次数", "发起结账次数"], 7);
     }
     default: {
       return new _M0TPB5ArrayGsE([], 0);
