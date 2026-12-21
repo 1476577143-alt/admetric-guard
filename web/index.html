@@ -87,24 +87,46 @@
     border-top:2px solid var(--line)}
   tr.subtotal td{font-weight:700}
   .result-top{position:sticky;top:0;z-index:6;background:var(--bg);
-    padding:10px 0 4px;margin-top:16px}
-  .result-top .card{margin-top:0}
-  .selector{margin-top:10px}
-  .sel-group{display:flex;gap:8px;align-items:flex-start;margin-top:10px}
-  .sel-group:first-child{margin-top:0}
-  .sel-label{flex:0 0 72px;color:var(--muted);font-size:13px;font-weight:700;
-    padding-top:11px}
-  .sel-btns{display:flex;gap:8px;flex-wrap:wrap;flex:1}
-  .sel-btn{min-height:44px;padding:9px 16px;border-radius:999px;font-size:14.5px;
-    display:inline-flex;align-items:center;gap:6px}
-  .sel-btn.active{background:var(--accent);border-color:var(--accent);
-    color:var(--accent-ink);font-weight:700}
-  .sel-btn .badge{background:#dc2626;color:#fff;border-radius:999px;
+    padding:10px 0 6px;margin-top:16px}
+  .topnav{display:flex;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px}
+  .topnav-tabs{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .topnav-tabs::-webkit-scrollbar{display:none}
+  .nav-tab{min-height:44px;padding:9px 16px;border-radius:999px;font-size:14.5px;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;position:relative}
+  .nav-tab:hover{border-color:var(--accent);color:var(--ink)}
+  .nav-tab.active{background:var(--accent);border-color:var(--accent);
+    color:var(--accent-ink);font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+  .nav-tab .chev{font-size:11px;opacity:.75;transition:transform .15s}
+  .nav-tab.active .chev{transform:rotate(180deg);opacity:1}
+  .nav-tab:focus-visible,.sub-btn:focus-visible{outline:2px solid var(--accent);
+    outline-offset:2px}
+  .nav-tab .badge,.sub-btn .badge{background:#dc2626;color:#fff;border-radius:999px;
     min-width:20px;height:20px;line-height:20px;text-align:center;
     font-size:12px;font-weight:700;padding:0 5px}
-  .sel-btn.active .badge{background:#fff;color:#dc2626}
-  @media (max-width:560px){ .sel-label{flex-basis:60px;font-size:12.5px}
-    .sel-btn{flex:1 1 42%;justify-content:center} }
+  .nav-tab.active .badge,.sub-btn.active .badge{background:#fff;color:#dc2626}
+  .topnav-stats{flex:0 0 auto;color:var(--muted);font-size:13px;text-align:right;
+    display:flex;align-items:center;gap:8px}
+  .topnav-stats b{color:var(--ink);font-size:15px}
+  .topnav-stats .alarm-num{color:#dc2626}
+  .topnav-stats button{min-height:36px;padding:5px 10px;font-size:12.5px}
+  .subnav{margin-top:10px;background:var(--card);border:1px solid var(--line);
+    border-top:3px solid var(--accent);border-radius:var(--radius);padding:10px 12px 12px}
+  .crumb{color:var(--muted);font-size:13px;margin:2px 2px 10px}
+  .crumb b{color:var(--ink)}
+  .crumb .sep{margin:0 6px;opacity:.6}
+  .sub-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .sub-btn{min-height:44px;padding:9px 16px;border-radius:999px;font-size:14.5px;
+    color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .sub-btn:hover{border-color:var(--accent);color:var(--ink)}
+  .sub-btn.active{background:var(--accent);border-color:var(--accent);
+    color:var(--accent-ink);font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+  .sub-btn .tick{display:none;font-weight:800}
+  .sub-btn.active .tick{display:inline}
+  @media (max-width:560px){ .topnav-stats .stat-text{display:none}
+    .sub-btn{flex:1 1 42%;justify-content:center} }
   .badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
   .badge-pill{border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);
     border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
@@ -421,12 +443,19 @@
       + (otherBlocks.length ? 1 : 0);
     var alertCount = blocks.reduce(function(n,b){ return n + b.alerts.length; }, 0);
 
-    // Default: first platform with alerts, else the first platform.
+    // Default: first platform with alerts, else the first platform;
+    // its group tab is open with the platform sub-items expanded.
     var selected = -1;
     for (var i = 0; i < blocks.length; i++){
       if (blocks[i].alerts.length){ selected = i; break; }
     }
     if (selected < 0) selected = 0;
+    var GROUP_OTHER = PLATFORM_GROUPS.length;
+    function groupOfBlock(bi){
+      var gi = groupIndexForPlatform(blocks[bi].display_name);
+      return gi < 0 ? GROUP_OTHER : gi;
+    }
+    var selectedGroup = groupOfBlock(selected);
     var copyStore = {};
     var copySeq = 0;
     function copyBtn(text, label, msg){
@@ -435,42 +464,70 @@
       return '<button type="button" data-copy-store="' + id + '">' + label + '</button>';
     }
 
+    function groupAlertCount(gi){
+      var list = gi === GROUP_OTHER ? otherBlocks : groupBlocks[gi];
+      return list.reduce(function(n,item){ return n + item.block.alerts.length; }, 0);
+    }
+
+    // Top horizontal nav: 总览 | five groups; numbers on the right.
+    // Clicking a group expands its platform sub-items below the nav.
     function overviewHtml(){
-      return '<div class="result-top"><section class="card"><div class="overview">'
-        + '<div class="stat"><span class="num">' + blocks.length + '</span><span class="lab">识别到平台</span></div>'
-        + '<div class="stat"><span class="num">' + presentGroupCount + '</span><span class="lab">分属分组</span></div>'
-        + '<div class="stat' + (alertCount ? ' alarm' : '') + '"><span class="num">' + alertCount + '</span><span class="lab">烧钱报警（条）</span></div>'
-        + '</div><div class="row"><button type="button" id="again">换一份报表</button>'
-        + '<button type="button" id="clear">清除结果</button></div></section>' + selectorHtml() + '</div>';
-    }
-
-    function selBtn(item){
-      var block = item.block;
-      var active = selected === item.bi ? " active" : "";
-      var badge = block.alerts.length
-        ? '<span class="badge">' + block.alerts.length + '</span>' : "";
-      return '<button type="button" class="sel-btn' + active + '" data-select="'
-        + item.bi + '">' + esc(normalizePlatform(block.display_name)) + badge + '</button>';
-    }
-
-    // Selector grouped by the five categories; only recognised
-    // platforms get a button, so the choice stays short.
-    function selectorHtml(){
-      var html = '<section class="card selector">'
-        + '<div class="sel-group"><div class="sel-label">总览</div><div class="sel-btns">'
-        + '<button type="button" class="sel-btn' + (selected === -1 ? " active" : "")
-        + '" data-select="-1">全部汇总</button></div></div>';
+      var tabs = '<button type="button" class="nav-tab'
+        + (selectedGroup === -1 ? " active" : "")
+        + '" data-group="-1" aria-pressed="' + (selectedGroup === -1)
+        + '">总览</button>';
       PLATFORM_GROUPS.forEach(function(groupDef, gi){
         if (!groupBlocks[gi].length) return;
-        html += '<div class="sel-group"><div class="sel-label">' + esc(groupDef.name)
-          + '</div><div class="sel-btns">'
-          + groupBlocks[gi].map(selBtn).join("") + '</div></div>';
+        var n = groupAlertCount(gi);
+        tabs += '<button type="button" class="nav-tab'
+          + (selectedGroup === gi ? " active" : "")
+          + '" data-group="' + gi + '" aria-pressed="'
+          + (selectedGroup === gi) + '">' + esc(groupDef.name)
+          + (n ? '<span class="badge">' + n + '</span>' : "")
+          + '<span class="chev">▾</span></button>';
       });
       if (otherBlocks.length){
-        html += '<div class="sel-group"><div class="sel-label">其他报表</div>'
-          + '<div class="sel-btns">' + otherBlocks.map(selBtn).join("") + '</div></div>';
+        var n2 = groupAlertCount(GROUP_OTHER);
+        tabs += '<button type="button" class="nav-tab'
+          + (selectedGroup === GROUP_OTHER ? " active" : "")
+          + '" data-group="' + GROUP_OTHER + '" aria-pressed="'
+          + (selectedGroup === GROUP_OTHER) + '">其他报表'
+          + (n2 ? '<span class="badge">' + n2 + '</span>' : "")
+          + '<span class="chev">▾</span></button>';
       }
-      return html + '</section>';
+      var stats = '<span class="stat-text"><b>' + blocks.length + '</b> 平台 · '
+        + '<b class="' + (alertCount ? "alarm-num" : "") + '">' + alertCount
+        + '</b> 报警</span>'
+        + '<button type="button" id="again">换报表</button>'
+        + '<button type="button" id="clear">清除</button>';
+      return '<div class="result-top"><nav class="topnav">'
+        + '<div class="topnav-tabs">' + tabs + '</div>'
+        + '<div class="topnav-stats">' + stats + '</div></nav>'
+        + subnavHtml() + '</div>';
+    }
+
+    // Sub-items of the open group: only recognised platforms.
+    function subnavHtml(){
+      if (selectedGroup < 0) return "";
+      var list = selectedGroup === GROUP_OTHER
+        ? otherBlocks : groupBlocks[selectedGroup];
+      if (!list.length) return "";
+      var groupName = selectedGroup === GROUP_OTHER
+        ? "其他报表" : PLATFORM_GROUPS[selectedGroup].name;
+      var current = normalizePlatform(blocks[selected].display_name);
+      return '<div class="subnav"><p class="crumb">当前：<b>' + esc(groupName)
+        + '</b><span class="sep">›</span><b>' + esc(current) + '</b>'
+        + '　<span>点下面切换该组平台</span></p><div class="sub-btns">'
+        + list.map(function(item){
+        var block = item.block;
+        var badge = block.alerts.length
+          ? '<span class="badge">' + block.alerts.length + '</span>' : "";
+        return '<button type="button" class="sub-btn'
+          + (selected === item.bi ? " active" : "")
+          + '" data-select="' + item.bi + '" aria-pressed="'
+          + (selected === item.bi) + '"><span class="tick">✓</span>'
+          + esc(normalizePlatform(block.display_name)) + badge + '</button>';
+      }).join("") + '</div></div>';
     }
 
     var rankHeaders = ["名次","广告组/素材","展示","点击","花费","收入","点击率","每次点击成本","收入回报","平台重点指标","提醒"];
@@ -586,7 +643,7 @@
         + esc(first.alerts[0].message) + '</div>';
     }
     function detailHtml(){
-      if (selected === -1){
+      if (selectedGroup === -1){
         // Overview tab: all-platform summaries, grouped and split by currency.
         return PERIODS.map(function(p){
           return summarySection(p[1] + '（全部平台，按五组分段）',
@@ -604,6 +661,23 @@
     function render(scroll){
       copyStore = {}; copySeq = 0;
       result.innerHTML = overviewHtml() + conclusionHtml() + detailHtml();
+      result.querySelectorAll("[data-group]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          selectedGroup = Number(btn.getAttribute("data-group"));
+          if (selectedGroup >= 0){
+            var list = selectedGroup === GROUP_OTHER
+              ? otherBlocks : groupBlocks[selectedGroup];
+            if (list.length && groupOfBlock(selected) !== selectedGroup){
+              var pick = list[0];
+              for (var k = 0; k < list.length; k++){
+                if (list[k].block.alerts.length){ pick = list[k]; break; }
+              }
+              selected = pick.bi;
+            }
+          }
+          render(false);
+        });
+      });
       result.querySelectorAll("[data-select]").forEach(function(btn){
         btn.addEventListener("click", function(){
           selected = Number(btn.getAttribute("data-select"));
