@@ -62,6 +62,30 @@
   .alerts li{margin:5px 0}
   td.flag{color:#b91c1c;font-weight:600;white-space:normal;min-width:180px}
   @media (prefers-color-scheme: dark){ td.flag{color:#fca5a5} }
+  .overview{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .overview .stat{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);
+    border-radius:11px;padding:12px 14px}
+  .overview .num{display:block;font-size:24px;font-weight:750;line-height:1.15}
+  .overview .lab{color:var(--muted);font-size:13px}
+  .group-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .group-chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    font-size:12.5px;color:var(--muted)}
+  .group-chip b{color:var(--ink)}
+  .group-section{margin-top:26px}
+  .group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    border-left:5px solid var(--accent);padding:2px 0 2px 12px}
+  .group-head h2{font-size:20px;margin:0}
+  .group-count{background:var(--accent);color:var(--accent-ink);border-radius:999px;
+    padding:2px 9px;font-size:12.5px;font-weight:700}
+  .group-desc{color:var(--muted);font-size:13px;margin:5px 0 0 17px}
+  .group-platforms{color:var(--muted);font-size:12.5px;margin:3px 0 0 17px}
+  .platform-card{margin-top:12px}
+  .platform-card h3{font-size:16px;margin:0}
+  .empty-group{border:1px dashed var(--line);border-radius:var(--radius);
+    color:var(--muted);padding:14px 16px;margin-top:12px;font-size:13.5px}
+  tr.group-row td{background:var(--bg);font-weight:750;text-align:left;
+    border-top:2px solid var(--line)}
+  tr.subtotal td{font-weight:700}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -72,13 +96,13 @@
 <div class="wrap">
   <header>
     <h1>AdMetric Guard</h1>
-    <p>拖入广告报表，每个平台单独一块、按它自己的重点分析：千川看成交成本、巨量看素材衰退、磁力看直播转化、小红书看互动收藏、搜索看关键词、电商看投入产出比、Meta看漏斗、TikTok看视频播放、Amazon看广告销售占比、Shopify看订单转化。人民币和美元分开算。文件只在你浏览器里处理，不上传。</p>
+    <p>拖入广告报表，先按国内投流、国内电商、国外投流、国外电商、独立站五大组分类，组内每个平台单独一块、按它自己的重点分析：千川看成交成本、巨量看素材衰退、磁力看直播转化、小红书看互动收藏、搜索看关键词、电商看投入产出比、Meta看漏斗、TikTok看视频播放、Amazon看广告销售占比、Shopify看订单转化。人民币和美元分开算。文件只在你浏览器里处理，不上传。</p>
   </header>
 
   <div class="card">
     <div id="drop" role="button" tabindex="0" aria-label="选择或拖入 CSV 文件">
       <div class="big">把广告报表 CSV 拖到这里（可多个一起拖）</div>
-      <div class="small">或点击选择文件 · 国内：巨量千川/巨量引擎/磁力引擎/腾讯广告/小红书聚光/百度营销/淘宝万相台/京东京准通/拼多多；国外：Meta/TikTok Ads/Google Ads/Amazon Ads/Shopee Ads/Lazada/Shopify，自动识别合并</div>
+      <div class="small">或点击选择文件 · 国内投流：巨量引擎/巨量千川/磁力引擎/腾讯广告/小红书聚光/百度营销；国内电商：淘宝万相台/京东京准通/拼多多；国外投流：Meta/TikTok Ads/Google Ads；国外电商：Amazon Ads/Shopee Ads/Lazada Sponsored；独立站：Shopify，自动识别合并</div>
     </div>
     <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden" multiple>
     <div class="row">
@@ -127,6 +151,41 @@
     ["quarter","季报汇总"],["year","年报汇总"]
   ];
   var HEADERS = ["时间段","广告组","币种","展示","点击","花费","收入","点击率","每次点击成本","千次展示成本","收入回报"];
+  // Display grouping only: analysis stays per platform + currency in the core.
+  var PLATFORM_GROUPS = [
+    {name:"国内投流", desc:"信息流、直播与搜索投流，先看转化成本、素材衰退和烧钱报警",
+     platforms:["巨量引擎","巨量千川","磁力引擎","腾讯广告","小红书聚光","百度营销"]},
+    {name:"国内电商", desc:"站内电商广告，先看投入产出比、成交和加购收藏转化",
+     platforms:["淘宝万相台","京东京准通","拼多多"]},
+    {name:"国外投流", desc:"海外信息流、短视频与搜索投流，先看漏斗、视频播放和关键词转化",
+     platforms:["Meta","TikTok Ads","Google Ads"]},
+    {name:"国外电商", desc:"跨境电商广告，先看广告销售占比、订单和投入产出比",
+     platforms:["Amazon Ads","Shopee Ads","Lazada Sponsored"]},
+    {name:"独立站", desc:"自有店铺，先看访问到订单的转化和客单价",
+     platforms:["Shopify"]}
+  ];
+  function normalizePlatform(name){
+    if (name === "TikTok") return "TikTok Ads";
+    if (name === "Google") return "Google Ads";
+    return name || "通用报表";
+  }
+  function groupIndexForPlatform(name){
+    var normalized = normalizePlatform(name);
+    for (var i = 0; i < PLATFORM_GROUPS.length; i++){
+      if (PLATFORM_GROUPS[i].platforms.indexOf(normalized) >= 0) return i;
+    }
+    return -1;
+  }
+  function platformOrder(name){
+    var normalized = normalizePlatform(name);
+    var order = 0;
+    for (var i = 0; i < PLATFORM_GROUPS.length; i++){
+      var idx = PLATFORM_GROUPS[i].platforms.indexOf(normalized);
+      if (idx >= 0) return order + idx;
+      order += PLATFORM_GROUPS[i].platforms.length;
+    }
+    return 999;
+  }
 
   var drop = document.getElementById("drop");
   var fileInput = document.getElementById("file");
@@ -168,29 +227,88 @@
       fmt2(spend > 0 ? rev/spend : null)];
   }
 
-  function tableRows(data){
-    var rows = data.groups.map(function(g){
-      return rowCells(g.period, g.group, g.currency, g.impressions, g.clicks, g.spend, g.revenue);
+  function sumGroups(groups){
+    return groups.reduce(function(a,g){
+      return [a[0]+g.impressions, a[1]+g.clicks, a[2]+g.spend, a[3]+g.revenue];
+    }, [0,0,0,0]);
+  }
+
+  // Summary rows segmented by the five platform groups; subtotals and
+  // grand totals are always split by currency, never CNY + USD.
+  function groupedTableRows(data){
+    var rows = [];
+    var presentGroups = 0;
+    PLATFORM_GROUPS.forEach(function(groupDef, gi){
+      var groups = data.groups.filter(function(g){
+        return groupIndexForPlatform(g.platform) === gi;
+      }).slice().sort(function(a,b){
+        var byPlatform = platformOrder(a.platform) - platformOrder(b.platform);
+        if (byPlatform) return byPlatform;
+        if (a.period !== b.period) return a.period < b.period ? -1 : 1;
+        return a.group < b.group ? -1 : (a.group > b.group ? 1 : 0);
+      });
+      if (!groups.length) return;
+      presentGroups += 1;
+      var platformCount = [];
+      groups.forEach(function(g){
+        var n = normalizePlatform(g.platform);
+        if (platformCount.indexOf(n) < 0) platformCount.push(n);
+      });
+      rows.push({type:"group", label:groupDef.name + "（" + platformCount.length + " 个平台）"});
+      groups.forEach(function(g){
+        rows.push({type:"row", cells:rowCells(g.period, g.group, g.currency,
+          g.impressions, g.clicks, g.spend, g.revenue)});
+      });
+      var currencies = [];
+      groups.forEach(function(g){
+        var c = g.currency || "";
+        if (currencies.indexOf(c) < 0) currencies.push(c);
+      });
+      currencies.forEach(function(c){
+        var t = sumGroups(groups.filter(function(g){ return (g.currency || "") === c; }));
+        rows.push({type:"subtotal", cells:rowCells(
+          groupDef.name + "小计" + (currencies.length > 1 ? "（" + (c || "未标注币种") + "）" : ""),
+          "", c, t[0], t[1], t[2], t[3])});
+      });
     });
-    // Totals per currency: CNY and USD are never added together.
-    var currencies = [];
-    data.groups.forEach(function(g){
-      var c = g.currency || "";
-      if (currencies.indexOf(c) < 0) currencies.push(c);
-    });
-    currencies.forEach(function(c){
-      var t = data.groups.filter(function(g){ return (g.currency || "") === c; })
-        .reduce(function(a,g){
-          return [a[0]+g.impressions, a[1]+g.clicks, a[2]+g.spend, a[3]+g.revenue];
-        }, [0,0,0,0]);
-      var label = currencies.length <= 1 ? "合计" : "合计（" + (c || "未标注币种") + "）";
-      rows.push(rowCells(label, "", c, t[0], t[1], t[2], t[3]));
-    });
+    var other = data.groups.filter(function(g){ return groupIndexForPlatform(g.platform) < 0; });
+    if (other.length){
+      presentGroups += 1;
+      rows.push({type:"group", label:"其他报表"});
+      other.forEach(function(g){
+        rows.push({type:"row", cells:rowCells(g.period, g.group, g.currency,
+          g.impressions, g.clicks, g.spend, g.revenue)});
+      });
+    }
+    if (presentGroups > 1){
+      var allCurrencies = [];
+      data.groups.forEach(function(g){
+        var c = g.currency || "";
+        if (allCurrencies.indexOf(c) < 0) allCurrencies.push(c);
+      });
+      allCurrencies.forEach(function(c){
+        var t = sumGroups(data.groups.filter(function(g){ return (g.currency || "") === c; }));
+        rows.push({type:"total", cells:rowCells(
+          "全部合计（" + (c || "未标注币种") + "）", "", c, t[0], t[1], t[2], t[3])});
+      });
+    }
     return rows;
   }
 
   function toTsv(rows){
-    return [HEADERS.join("\t")].concat(rows.map(function(r){ return r.join("\t"); })).join("\n");
+    return [HEADERS.join("\t")].concat(rows.map(function(r){
+      return r.type === "group" ? "【" + r.label + "】" : r.cells.join("\t");
+    })).join("\n");
+  }
+
+  function toMarkdown(rows){
+    var lines = ["| " + HEADERS.join(" | ") + " |",
+      "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"];
+    rows.forEach(function(r){
+      if (r.type === "group") lines.push("", "### " + r.label, "");
+      else lines.push("| " + r.cells.join(" | ") + " |");
+    });
+    return lines.join("\n");
   }
 
   function esc(s){
@@ -208,7 +326,7 @@
     var html = "";
     var insights = out.insights.data;
 
-    // 1) One block per platform, judged in its own terms.
+    // Platform blocks from the core, displayed in five clear groups.
     var blocks = insights.platforms && insights.platforms.length
       ? insights.platforms
       : [{display_name:"通用报表", currency:"", category:"通用报表",
@@ -216,26 +334,56 @@
           alerts:insights.alerts, ranking:insights.ranking,
           alerts_markdown:out.insights.alerts_markdown,
           ranking_markdown:out.insights.ranking_markdown}];
+    var indexedBlocks = blocks.map(function(block, bi){ return {block:block, bi:bi}; });
+    var groupBlocks = PLATFORM_GROUPS.map(function(groupDef, gi){
+      return indexedBlocks.filter(function(item){
+        return groupIndexForPlatform(item.block.display_name) === gi;
+      }).sort(function(a,b){
+        return platformOrder(a.block.display_name) - platformOrder(b.block.display_name);
+      });
+    });
+    var otherBlocks = indexedBlocks.filter(function(item){
+      return groupIndexForPlatform(item.block.display_name) < 0;
+    });
+    var presentGroupCount = groupBlocks.filter(function(list){ return list.length; }).length
+      + (otherBlocks.length ? 1 : 0);
+    var alertCount = blocks.reduce(function(n,b){ return n + b.alerts.length; }, 0);
+
+    // 0) Overview first: platforms, groups, alerts.
+    html += '<section class="card"><div class="overview">'
+      + '<div class="stat"><span class="num">' + blocks.length + '</span><span class="lab">识别到平台</span></div>'
+      + '<div class="stat"><span class="num">' + presentGroupCount + '</span><span class="lab">分属分组</span></div>'
+      + '<div class="stat"><span class="num">' + alertCount + '</span><span class="lab">烧钱报警（条）</span></div>'
+      + '</div><div class="group-chips">'
+      + PLATFORM_GROUPS.map(function(groupDef, gi){
+          return '<span class="group-chip"><b>' + esc(groupDef.name) + '</b> '
+            + groupBlocks[gi].length + ' 个平台</span>';
+        }).join("")
+      + (otherBlocks.length
+          ? '<span class="group-chip"><b>其他报表</b> ' + otherBlocks.length + ' 个平台</span>' : "")
+      + '</div></section>';
+
     var rankHeaders = ["名次","广告组/素材","展示","点击","花费","收入","点击率","每次点击成本","收入回报","平台重点指标","提醒"];
-    blocks.forEach(function(block, bi){
-      var title = block.display_name
+    function platformCard(item){
+      var block = item.block, bi = item.bi;
+      var title = normalizePlatform(block.display_name)
         + (block.currency ? " · " + block.currency : "")
         + " · " + block.category;
-      html += '<section class="card summary"><div class="summary-head"><h2>' + esc(title) + '</h2>'
+      var card = '<section class="card summary platform-card"><div class="summary-head"><h3>' + esc(title) + '</h3>'
         + '<div class="row" style="margin:0">'
         + '<button type="button" data-copy-palerts="' + bi + '">复制报警</button>'
         + '<button type="button" data-copy-pranking="' + bi + '">复制排行榜</button>'
         + '</div></div>'
         + '<p style="margin:6px 0 0;color:var(--muted);font-size:13.5px">这个平台看什么：' + esc(block.focus) + '</p>';
       if (block.alerts.length){
-        html += '<div class="issues warn" style="margin-top:12px"><h2>烧钱报警（'
+        card += '<div class="issues warn" style="margin-top:12px"><h2>烧钱报警（'
           + block.alerts.length + ' 条）</h2><ul>'
           + block.alerts.map(function(a){ return "<li>" + esc(a.message) + "</li>"; }).join("")
           + "</ul></div>";
       } else {
-        html += '<p style="margin:10px 0 0">暂无报警，花费和成本都在正常范围。</p>';
+        card += '<p style="margin:10px 0 0">暂无报警，花费和成本都在正常范围。</p>';
       }
-      html += '<div class="table-scroll"><table><thead><tr>'
+      card += '<div class="table-scroll"><table><thead><tr>'
         + rankHeaders.map(function(h){ return "<th>" + h + "</th>"; }).join("")
         + "</tr></thead><tbody>"
         + block.ranking.map(function(e, idx){
@@ -252,14 +400,37 @@
               + "</tr>";
           }).join("")
         + "</tbody></table></div></section>";
-    });
+      return card;
+    }
 
-    // 3) Period summaries.
+    // 1) Five groups, always in the same order; empty groups stay visible
+    // so the classification itself is clear at a glance.
+    PLATFORM_GROUPS.forEach(function(groupDef, gi){
+      html += '<section class="group-section"><div class="group-head"><h2>'
+        + esc(groupDef.name) + '</h2><span class="group-count">'
+        + groupBlocks[gi].length + ' 个平台</span></div>'
+        + '<p class="group-desc">' + esc(groupDef.desc) + '</p>'
+        + '<p class="group-platforms">含：' + esc(groupDef.platforms.join("、")) + '</p>';
+      if (groupBlocks[gi].length){
+        html += groupBlocks[gi].map(platformCard).join("");
+      } else {
+        html += '<div class="empty-group">本次未识别到该组平台报表</div>';
+      }
+      html += "</section>";
+    });
+    if (otherBlocks.length){
+      html += '<section class="group-section"><div class="group-head"><h2>其他报表</h2>'
+        + '<span class="group-count">' + otherBlocks.length + ' 个平台</span></div>'
+        + '<p class="group-desc">未识别平台的报表，按通用口径分析</p>'
+        + otherBlocks.map(platformCard).join("") + "</section>";
+    }
+
+    // 2) Period summaries, segmented by group and split by currency.
     PERIODS.forEach(function(p){
       var key = p[0], label = p[1];
       var data = out.summaries[key].data;
-      var rows = tableRows(data);
-      html += '<section class="card summary"><div class="summary-head"><h2>' + label + '</h2>'
+      var rows = groupedTableRows(data);
+      html += '<section class="card summary"><div class="summary-head"><h2>' + label + '（按五组分段）</h2>'
         + '<div class="row" style="margin:0">'
         + '<button type="button" data-copy-md="' + key + '">复制 Markdown</button>'
         + '<button type="button" data-copy-tsv="' + key + '">复制表格（贴飞书/Excel）</button>'
@@ -267,9 +438,14 @@
         + '<div class="table-scroll"><table><thead><tr>'
         + HEADERS.map(function(h){ return "<th>" + h + "</th>"; }).join("")
         + "</tr></thead><tbody>"
-        + rows.map(function(r, idx){
-            return '<tr' + (r[0].indexOf('合计') === 0 ? ' class="total"' : "") + ">"
-              + r.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+        + rows.map(function(r){
+            if (r.type === "group"){
+              return '<tr class="group-row"><td colspan="' + HEADERS.length + '">'
+                + esc(r.label) + "</td></tr>";
+            }
+            return '<tr' + (r.type === "total" ? ' class="total"'
+              : (r.type === "subtotal" ? ' class="subtotal"' : "")) + ">"
+              + r.cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
           }).join("")
         + "</tbody></table></div></section>";
     });
@@ -301,13 +477,13 @@
     });
     result.querySelectorAll("[data-copy-md]").forEach(function(btn){
       btn.addEventListener("click", function(){
-        copyText(out.summaries[btn.getAttribute("data-copy-md")].markdown, "Markdown 已复制");
+        copyText(toMarkdown(groupedTableRows(out.summaries[btn.getAttribute("data-copy-md")].data)), "Markdown 已复制");
       });
     });
     result.querySelectorAll("[data-copy-tsv]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var data = out.summaries[btn.getAttribute("data-copy-tsv")].data;
-        copyText(toTsv(tableRows(data)), "表格已复制，去飞书/Excel 粘贴");
+        copyText(toTsv(groupedTableRows(data)), "表格已复制，去飞书/Excel 粘贴");
       });
     });
     result.scrollIntoView({behavior:"smooth", block:"start"});
