@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdMetric Guard · 广告报表对数 + 周期汇总</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1a1d21; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#2563eb; --accent-ink:#ffffff;
+    --warn-bg:#fff7ed; --warn-line:#fed7aa; --warn-ink:#9a3412;
+    --ok-bg:#f0fdf4; --ok-line:#bbf7d0; --ok-ink:#166534;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111418; --card:#1a1e24; --ink:#e8eaed; --muted:#9aa3af;
+      --line:#2b313a; --accent:#3b82f6;
+      --warn-bg:#2a1c10; --warn-line:#7c4a1e; --warn-ink:#fdba74;
+      --ok-bg:#12241a; --ok-line:#1f4d33; --ok-ink:#86efac; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+  header h1{font-size:22px;margin:8px 0 4px}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-top:16px}
+  #drop{border:2px dashed var(--line);border-radius:var(--radius);padding:28px 16px;
+    text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+  #drop.over{border-color:var(--accent);background:rgba(37,99,235,.06)}
+  #drop .big{font-size:17px;font-weight:600}
+  #drop .small{color:var(--muted);font-size:13px;margin-top:4px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:9px;padding:8px 14px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  textarea{width:100%;min-height:110px;margin-top:12px;padding:10px;border:1px solid var(--line);
+    border-radius:9px;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,monospace;
+    font-size:12.5px;resize:vertical}
+  .hidden{display:none}
+  .issues{border-radius:var(--radius);padding:14px 16px;margin-top:16px;border:1px solid}
+  .issues.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+  .issues.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+  .issues h2{font-size:15px;margin:0 0 6px}
+  .issues ul{margin:0;padding-left:18px;font-size:13.5px}
+  section.summary h2{font-size:16px;margin:0}
+  .summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .table-scroll{overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;white-space:nowrap}
+  th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  th{color:var(--muted);font-weight:600}
+  tr.total td{font-weight:700;border-top:2px solid var(--line)}
+  .note{color:var(--muted);font-size:12.5px;margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AdMetric Guard</h1>
+    <p>广告报表自动对数挑错 + 周 / 月 / 季 / 年汇总。文件只在你浏览器里处理，不上传。</p>
+  </header>
+
+  <div class="card">
+    <div id="drop" role="button" tabindex="0" aria-label="选择或拖入 CSV 文件">
+      <div class="big">把广告报表 CSV 拖到这里</div>
+      <div class="small">或点击选择文件 · 支持中英文表头（日期/广告组/展示/点击/花费/收入）</div>
+    </div>
+    <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden">
+    <div class="row">
+      <button id="paste-toggle" type="button">粘贴报表文本</button>
+      <button id="sample" type="button">用示例数据试一下</button>
+    </div>
+    <div id="paste-box" class="hidden">
+      <textarea id="paste" placeholder="把 CSV 内容粘贴到这里，例如：&#10;date,campaign,impressions,clicks,spend,revenue&#10;2026-12-01,单只款,10000,250,90,360"></textarea>
+      <div class="row"><button id="paste-go" class="primary" type="button">开始分析</button></div>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <p class="note">核心逻辑由 MoonBit 编写（质检 + 周期汇总），编译为 JS 在本地运行，与命令行版同一套代码。汇总前先挑错：空值、负数、展示为 0 却有点击等问题行不计入汇总，单独列出。</p>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script src="admetric-core.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SAMPLE = [
+    "date,campaign,impressions,clicks,spend,revenue",
+    "2026-12-01,单只款,10000,250,90,360",
+    "2026-12-01,双只款,6000,120,60,150",
+    "2026-12-02,单只款,8000,160,64,192",
+    "2026-12-02,双只款,5000,100,50,100",
+    "2026-12-03,单只款,9000,225,81,324",
+    "2026-12-03,双只款,,90,45,90",
+    "2026-12-06,单只款,12000,360,108,540",
+    "2026-12-06,双只款,7000,175,70,245"
+  ].join("\n");
+  var PERIODS = [
+    ["week","周报汇总"],["month","月报汇总"],
+    ["quarter","季报汇总"],["year","年报汇总"]
+  ];
+  var HEADERS = ["时间段","广告组","展示","点击","花费","收入","点击率","每次点击成本","千次展示成本","收入回报"];
+
+  var drop = document.getElementById("drop");
+  var fileInput = document.getElementById("file");
+  var result = document.getElementById("result");
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1600);
+  }
+
+  function copyText(text, msg){
+    function done(){ showToast(msg); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ showToast("复制失败，请长按手动复制"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function fmtInt(x){ return Math.round(x).toLocaleString("zh-CN"); }
+  function fmt2(x){ return x === null || x === undefined ? "—" : x.toFixed(2); }
+  function fmtPct(x){ return x === null || x === undefined ? "—" : (x*100).toFixed(2) + "%"; }
+
+  function rowCells(period, group, imp, clk, spend, rev){
+    return [period, group, fmtInt(imp), fmtInt(clk), spend.toFixed(2), rev.toFixed(2),
+      fmtPct(imp > 0 ? clk/imp : null),
+      fmt2(clk > 0 ? spend/clk : null),
+      fmt2(imp > 0 ? spend/imp*1000 : null),
+      fmt2(spend > 0 ? rev/spend : null)];
+  }
+
+  function tableRows(data){
+    var rows = data.groups.map(function(g){
+      return rowCells(g.period, g.group, g.impressions, g.clicks, g.spend, g.revenue);
+    });
+    var t = data.groups.reduce(function(a,g){
+      return [a[0]+g.impressions, a[1]+g.clicks, a[2]+g.spend, a[3]+g.revenue];
+    }, [0,0,0,0]);
+    rows.push(rowCells("合计", "", t[0], t[1], t[2], t[3]));
+    return rows;
+  }
+
+  function toTsv(rows){
+    return [HEADERS.join("\t")].concat(rows.map(function(r){ return r.join("\t"); })).join("\n");
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function analyze(csv){
+    if (!csv || !csv.trim()){ showToast("没有读到内容"); return; }
+    var out;
+    try { out = JSON.parse(window.__admetricAnalyze(csv)); }
+    catch(e){ showToast("分析失败：文件格式可能不对"); return; }
+
+    var issues = out.summaries.week.data.issues || [];
+    var skipped = out.summaries.week.data.skipped_rows || 0;
+    var html = "";
+
+    if (issues.length){
+      html += '<div class="issues warn"><h2>质检发现 ' + issues.length + ' 处问题'
+        + (skipped ? '，' + skipped + ' 行未计入汇总' : '') + '</h2><ul>'
+        + issues.map(function(i){
+            return "<li>第 " + i.row + " 行：" + esc(i.message) + "</li>";
+          }).join("")
+        + "</ul></div>";
+    } else {
+      html += '<div class="issues ok"><h2>质检通过，未发现问题行</h2></div>';
+    }
+
+    PERIODS.forEach(function(p){
+      var key = p[0], label = p[1];
+      var data = out.summaries[key].data;
+      var rows = tableRows(data);
+      html += '<section class="card summary"><div class="summary-head"><h2>' + label + '</h2>'
+        + '<div class="row" style="margin:0">'
+        + '<button type="button" data-copy-md="' + key + '">复制 Markdown</button>'
+        + '<button type="button" data-copy-tsv="' + key + '">复制表格（贴飞书/Excel）</button>'
+        + "</div></div>"
+        + '<div class="table-scroll"><table><thead><tr>'
+        + HEADERS.map(function(h){ return "<th>" + h + "</th>"; }).join("")
+        + "</tr></thead><tbody>"
+        + rows.map(function(r, idx){
+            return '<tr' + (idx === rows.length-1 ? ' class="total"' : "") + ">"
+              + r.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+          }).join("")
+        + "</tbody></table></div></section>";
+    });
+
+    result.innerHTML = html;
+    result.querySelectorAll("[data-copy-md]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        copyText(out.summaries[btn.getAttribute("data-copy-md")].markdown, "Markdown 已复制");
+      });
+    });
+    result.querySelectorAll("[data-copy-tsv]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var data = out.summaries[btn.getAttribute("data-copy-tsv")].data;
+        copyText(toTsv(tableRows(data)), "表格已复制，去飞书/Excel 粘贴");
+      });
+    });
+    result.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function readFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ analyze(String(reader.result)); };
+    reader.onerror = function(){ showToast("文件读取失败"); };
+    reader.readAsText(file);
+  }
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", function(){ readFile(fileInput.files[0]); });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readFile(f);
+    else if (e.dataTransfer) analyze(e.dataTransfer.getData("text"));
+  });
+
+  var pasteBox = document.getElementById("paste-box");
+  document.getElementById("paste-toggle").addEventListener("click", function(){
+    pasteBox.classList.toggle("hidden");
+    if (!pasteBox.classList.contains("hidden")) document.getElementById("paste").focus();
+  });
+  document.getElementById("paste-go").addEventListener("click", function(){
+    analyze(document.getElementById("paste").value);
+  });
+  document.getElementById("sample").addEventListener("click", function(){ analyze(SAMPLE); });
+})();
+</script>
+</body>
+</html>
