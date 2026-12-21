@@ -1,0 +1,5 @@
+import {
+  "1476577143-alt/admetric-guard" @lib,
+}
+
+pkgtype(kind: "executable")
