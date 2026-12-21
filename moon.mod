@@ -8,6 +8,6 @@ repository = "https://github.com/1476577143-alt/admetric-guard"
 
 license = "MIT"
 
-keywords = [ "csv", "advertising", "data-quality", "validation" ]
+keywords = [ "csv", "advertising", "analytics", "alerts", "ranking" ]
 
-description = "AdMetric Guard: validate advertising CSV reports and aggregate them into weekly/monthly/quarterly/yearly summaries by ad group."
+description = "AdMetric Guard: burn alerts, creative ranking with fatigue warnings, multi-platform report merging and weekly/monthly/quarterly/yearly summaries for media buyers."
