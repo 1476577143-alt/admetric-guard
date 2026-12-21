@@ -59,7 +59,7 @@
 
 ## 网页版（拖文件即出结论）
 
-不用装任何东西：浏览器打开 [web/index.html](web/index.html)，把广告报表 CSV 拖进去（多个平台的文件可以一起拖）。结果先给总览（识别到几个平台、分属几组、几条报警），再按国内投流、国内电商、国外投流、国外电商、独立站五大组分段：每组有组标题和该组平台数，组内每平台一张卡片，写明币种和「这个平台看什么」，再给该平台的烧钱报警和排行榜（带平台重点指标列）；然后是周/月/季/年汇总表，同样按五组分段、组内小计与全部合计都按币种分开；最后是待整理行。报警、排行榜和每张汇总表都能一键复制（Markdown 贴文档，表格贴飞书/Excel 直接分列）。全程在本地浏览器处理，文件不上传，手机也能用。页面上有「用示例数据试一下」。
+不用装任何东西：浏览器打开 [web/index.html](web/index.html)，把广告报表 CSV 拖进去（多个平台的文件可以一起拖）。顶部总览固定显示识别到几个平台、分属几组、几条报警；总览下方是平台选择器，按国内投流、国内电商、国外投流、国外电商、独立站五组排列，只显示识别到的平台（报警数标在按钮上），默认选中第一个有报警的平台。点哪个平台，下面只出该平台的分析：币种、「这个平台看什么」、烧钱报警、排行榜（带平台重点指标列）和该平台自己的周/月/季/年汇总，不用一直往下滑；点「全部汇总」页签看全部平台按五组分段的汇总表，组内小计与全部合计都按币种分开，待整理行也在总览页签最后。报警、排行榜和每张汇总表都能一键复制（Markdown 贴文档，表格贴飞书/Excel 直接分列）。全程在本地浏览器处理，文件不上传，手机也能用。页面上有「用示例数据试一下」。
 
 网页跑的不是另一套逻辑：核心 MoonBit 代码经 JS 后端编译（`moon build --target js --release cmd/web`）生成 `web/admetric-core.js`，与库和命令行示例完全同一套规则。改了核心后运行 `web/build.sh` 重新生成。
 
@@ -125,7 +125,7 @@
 自动整理：全部行已整理入表。
 ```
 
-多平台示例：[examples/platforms/](examples/platforms/) 下每个平台一份示例报表（千川、巨量引擎、磁力引擎、腾讯广告、小红书聚光、百度营销、万相台、京准通、拼多多、Meta 漏斗、TikTok Ads 英文版、Amazon Ads、Shopee Ads、Lazada Sponsored、Shopify），任意几个一起拖进网页，会按五大组分段、组内按平台分卡片、按币种分开合计。另有 [examples/meta-sample.csv](examples/meta-sample.csv)、[examples/tiktok-sample.csv](examples/tiktok-sample.csv)、[examples/google-sample.csv](examples/google-sample.csv)。
+多平台示例：[examples/platforms/](examples/platforms/) 下每个平台一份示例报表（千川、巨量引擎、磁力引擎、腾讯广告、小红书聚光、百度营销、万相台、京准通、拼多多、Meta 漏斗、TikTok Ads 英文版、Amazon Ads、Shopee Ads、Lazada Sponsored、Shopify），任意几个一起拖进网页，顶部总览加按五组排列的平台选择器，点选平台只看该平台分析，「全部汇总」页签按五组分段、按币种分开合计。另有 [examples/meta-sample.csv](examples/meta-sample.csv)、[examples/tiktok-sample.csv](examples/tiktok-sample.csv)、[examples/google-sample.csv](examples/google-sample.csv)。
 
 ## 输入格式
 
