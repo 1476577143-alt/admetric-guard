@@ -201,25 +201,23 @@ pub fn summary_to_markdown(report : SummaryReport) -> String {
   out.write_string(markdown_row("合计", "", total))
   if report.skipped_rows > 0 {
     out.write_string(
-      "\n\n质检提示：" +
+      "\n\n自动整理：" +
       report.skipped_rows.to_string() +
-      " 行数据有问题，未计入汇总（详见下方问题行）。",
+      " 行待整理，未计入汇总（详见下方待整理行）。",
     )
   }
   if report.issues.length() > 0 {
-    out.write_string("\n\n问题行：")
+    out.write_string("\n\n待整理行：")
     for issue in report.issues {
       out.write_string(
         "\n- 第 " +
         issue.row.to_string() +
-        " 行 [" +
-        issue.kind +
-        "] " +
-        issue.message,
+        " 行：" +
+        friendly_issue(issue),
       )
     }
   } else {
-    out.write_string("\n\n质检：未发现问题行。")
+    out.write_string("\n\n自动整理：全部行已整理入表。")
   }
   out.to_string()
 }
@@ -510,5 +508,23 @@ fn pad2(n : Int) -> String {
     "0" + n.to_string()
   } else {
     n.to_string()
+  }
+}
+
+///|
+/// Plain-language reason a row is set aside for tidying. Wording is
+/// deliberately neutral: exports simply arrive in different shapes,
+/// nothing here implies the platform's numbers are wrong.
+fn friendly_issue(issue : Issue) -> String {
+  match issue.kind {
+    "missing_value" => issue.field + " 这一格是空的，先放一边待整理"
+    "missing_column" => "没找到广告组这一列，全部行先归到一组"
+    "duplicate_group_date" => "同一广告组同一天有多行，汇总时已合并计算"
+    "negative_value" => issue.field + " 是负数，先放一边待整理"
+    "invalid_number" => issue.field + " 不是数字格式，先放一边待整理"
+    "invalid_date" => "日期格式没认出来，先放一边待整理"
+    "clicks_without_impressions" => "有点击但展示为 0，先放一边待整理"
+    "metric_mismatch" => issue.field + " 与重算结果不一致，以重算为准"
+    _ => issue.message
   }
 }

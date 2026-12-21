@@ -126,8 +126,8 @@ test "summary_to_markdown: paste-ready table with totals and issues" {
   let md = summary_to_markdown(summarize_csv(csv, Week))
   assert_true(md.contains("| 2026-11-30起一周 | 单只款 | 10000 | 250 | 90.00 | 360.00 | 2.50% | 0.36 | 9.00 | 4.00 |"))
   assert_true(md.contains("| 合计 |  | 10000 | 250 | 90.00 | 360.00 | 2.50% | 0.36 | 9.00 | 4.00 |"))
-  assert_true(md.contains("1 行数据有问题，未计入汇总"))
-  assert_true(md.contains("missing_value"))
+  assert_true(md.contains("1 行待整理，未计入汇总"))
+  assert_true(md.contains("待整理行"))
 }
 
 ///|
