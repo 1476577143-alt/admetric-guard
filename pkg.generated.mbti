@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "1476577143-alt/admetric-guard"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compute_metrics(Double, Double, Double, Double) -> Metrics
+
+pub fn format_number(Double) -> String
+
+pub fn parse_csv(String) -> Array[Array[String]]
+
+pub fn parse_number(String) -> Double?
+
+pub fn report_summary(Report) -> String
+
+pub fn report_to_json(Report) -> String
+
+pub fn trim_field(String) -> String
+
+pub fn validate_csv(String, tolerance? : Double) -> Report
+
+pub fn within_tolerance(Double, Double, Double) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Issue {
+  row : Int32
+  kind : String
+  field : String
+  reported : String
+  computed : String
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Metrics {
+  ctr : Double?
+  cpc : Double?
+  cpm : Double?
+  roas : Double?
+}
+
+#derive(@debug.Debug)
+pub(all) struct Report {
+  total_rows : Int32
+  issues : Array[Issue]
+}
+
+// Type aliases
+
+// Traits
