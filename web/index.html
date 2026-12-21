@@ -72,13 +72,13 @@
 <div class="wrap">
   <header>
     <h1>AdMetric Guard</h1>
-    <p>拖入广告报表，先看烧钱报警和素材排行榜，再看周 / 月 / 季 / 年汇总。结论都按素材自己的数据算：衰退拿它自己前段和后段比，报警阈值相对它自己的历史和账户平均，不套固定话术；样本太小的只标数据不足，不下结论。文件只在你浏览器里处理，不上传。</p>
+    <p>拖入广告报表，每个平台单独一块、按它自己的重点分析：千川看成交成本、巨量看素材衰退、磁力看直播转化、小红书看互动收藏、搜索看关键词、电商看投入产出比、Meta看漏斗、TikTok看视频播放、Amazon看广告销售占比、Shopify看订单转化。人民币和美元分开算。文件只在你浏览器里处理，不上传。</p>
   </header>
 
   <div class="card">
     <div id="drop" role="button" tabindex="0" aria-label="选择或拖入 CSV 文件">
       <div class="big">把广告报表 CSV 拖到这里（可多个一起拖）</div>
-      <div class="small">或点击选择文件 · Meta / TikTok / Google 导出自动识别合并，中英文表头都行</div>
+      <div class="small">或点击选择文件 · 国内：巨量千川/巨量引擎/磁力引擎/腾讯广告/小红书聚光/百度营销/淘宝万相台/京东京准通/拼多多；国外：Meta/TikTok Ads/Google Ads/Amazon Ads/Shopee Ads/Lazada/Shopify，自动识别合并</div>
     </div>
     <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden" multiple>
     <div class="row">
@@ -126,7 +126,7 @@
     ["week","周报汇总"],["month","月报汇总"],
     ["quarter","季报汇总"],["year","年报汇总"]
   ];
-  var HEADERS = ["时间段","广告组","展示","点击","花费","收入","点击率","每次点击成本","千次展示成本","收入回报"];
+  var HEADERS = ["时间段","广告组","币种","展示","点击","花费","收入","点击率","每次点击成本","千次展示成本","收入回报"];
 
   var drop = document.getElementById("drop");
   var fileInput = document.getElementById("file");
@@ -160,8 +160,8 @@
   function fmt2(x){ return x === null || x === undefined ? "—" : x.toFixed(2); }
   function fmtPct(x){ return x === null || x === undefined ? "—" : (x*100).toFixed(2) + "%"; }
 
-  function rowCells(period, group, imp, clk, spend, rev){
-    return [period, group, fmtInt(imp), fmtInt(clk), spend.toFixed(2), rev.toFixed(2),
+  function rowCells(period, group, currency, imp, clk, spend, rev){
+    return [period, group, currency || "—", fmtInt(imp), fmtInt(clk), spend.toFixed(2), rev.toFixed(2),
       fmtPct(imp > 0 ? clk/imp : null),
       fmt2(clk > 0 ? spend/clk : null),
       fmt2(imp > 0 ? spend/imp*1000 : null),
@@ -170,12 +170,22 @@
 
   function tableRows(data){
     var rows = data.groups.map(function(g){
-      return rowCells(g.period, g.group, g.impressions, g.clicks, g.spend, g.revenue);
+      return rowCells(g.period, g.group, g.currency, g.impressions, g.clicks, g.spend, g.revenue);
     });
-    var t = data.groups.reduce(function(a,g){
-      return [a[0]+g.impressions, a[1]+g.clicks, a[2]+g.spend, a[3]+g.revenue];
-    }, [0,0,0,0]);
-    rows.push(rowCells("合计", "", t[0], t[1], t[2], t[3]));
+    // Totals per currency: CNY and USD are never added together.
+    var currencies = [];
+    data.groups.forEach(function(g){
+      var c = g.currency || "";
+      if (currencies.indexOf(c) < 0) currencies.push(c);
+    });
+    currencies.forEach(function(c){
+      var t = data.groups.filter(function(g){ return (g.currency || "") === c; })
+        .reduce(function(a,g){
+          return [a[0]+g.impressions, a[1]+g.clicks, a[2]+g.spend, a[3]+g.revenue];
+        }, [0,0,0,0]);
+      var label = currencies.length <= 1 ? "合计" : "合计（" + (c || "未标注币种") + "）";
+      rows.push(rowCells(label, "", c, t[0], t[1], t[2], t[3]));
+    });
     return rows;
   }
 
@@ -198,41 +208,51 @@
     var html = "";
     var insights = out.insights.data;
 
-    // 1) Burn alerts first: what needs action today.
-    html += '<section class="card alerts"><div class="summary-head"><h2>烧钱报警'
-      + (insights.alerts.length ? '（' + insights.alerts.length + ' 条）' : '')
-      + '</h2><div class="row" style="margin:0">'
-      + '<button type="button" data-copy-alerts="1">复制报警</button></div></div>';
-    if (insights.alerts.length){
-      html += "<ul>" + insights.alerts.map(function(a){
-        return "<li>" + esc(a.message) + "</li>";
-      }).join("") + "</ul>";
-    } else {
-      html += '<p style="margin:8px 0 0">暂无报警，花费和点击成本都在正常范围。</p>';
-    }
-    html += "</section>";
-
-    // 2) Creative / ad-group ranking with fatigue and no-return flags.
-    var rankHeaders = ["名次","广告组/素材","展示","点击","花费","收入","点击率","每次点击成本","收入回报","提醒"];
-    html += '<section class="card summary"><div class="summary-head"><h2>素材/广告组排行榜</h2>'
-      + '<div class="row" style="margin:0">'
-      + '<button type="button" data-copy-ranking="1">复制排行榜</button></div></div>'
-      + '<div class="table-scroll"><table><thead><tr>'
-      + rankHeaders.map(function(h){ return "<th>" + h + "</th>"; }).join("")
-      + "</tr></thead><tbody>"
-      + insights.ranking.map(function(e, idx){
-          var cells = [String(idx+1), e.group, fmtInt(e.impressions), fmtInt(e.clicks),
-            e.spend.toFixed(2), e.revenue.toFixed(2),
-            fmtPct(e.ctr) + "（第" + e.rank_ctr + "）",
-            fmt2(e.cpc) + "（第" + e.rank_cpc + "）",
-            fmt2(e.roas) + "（第" + e.rank_roas + "）"];
-          return "<tr>" + cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("")
-            + (e.flags.length
-                ? '<td class="flag">' + esc(e.flags.join("；")) + "</td>"
-                : "<td>—</td>")
-            + "</tr>";
-        }).join("")
-      + "</tbody></table></div></section>";
+    // 1) One block per platform, judged in its own terms.
+    var blocks = insights.platforms && insights.platforms.length
+      ? insights.platforms
+      : [{display_name:"通用报表", currency:"", category:"通用报表",
+          focus:"看点击率、每次点击成本和收入回报",
+          alerts:insights.alerts, ranking:insights.ranking,
+          alerts_markdown:out.insights.alerts_markdown,
+          ranking_markdown:out.insights.ranking_markdown}];
+    var rankHeaders = ["名次","广告组/素材","展示","点击","花费","收入","点击率","每次点击成本","收入回报","平台重点指标","提醒"];
+    blocks.forEach(function(block, bi){
+      var title = block.display_name
+        + (block.currency ? " · " + block.currency : "")
+        + " · " + block.category;
+      html += '<section class="card summary"><div class="summary-head"><h2>' + esc(title) + '</h2>'
+        + '<div class="row" style="margin:0">'
+        + '<button type="button" data-copy-palerts="' + bi + '">复制报警</button>'
+        + '<button type="button" data-copy-pranking="' + bi + '">复制排行榜</button>'
+        + '</div></div>'
+        + '<p style="margin:6px 0 0;color:var(--muted);font-size:13.5px">这个平台看什么：' + esc(block.focus) + '</p>';
+      if (block.alerts.length){
+        html += '<div class="issues warn" style="margin-top:12px"><h2>烧钱报警（'
+          + block.alerts.length + ' 条）</h2><ul>'
+          + block.alerts.map(function(a){ return "<li>" + esc(a.message) + "</li>"; }).join("")
+          + "</ul></div>";
+      } else {
+        html += '<p style="margin:10px 0 0">暂无报警，花费和成本都在正常范围。</p>';
+      }
+      html += '<div class="table-scroll"><table><thead><tr>'
+        + rankHeaders.map(function(h){ return "<th>" + h + "</th>"; }).join("")
+        + "</tr></thead><tbody>"
+        + block.ranking.map(function(e, idx){
+            var focus = e.focus_label + " " + (e.focus_is_percent ? fmtPct(e.focus_value) : fmt2(e.focus_value));
+            var cells = [String(idx+1), e.group, fmtInt(e.impressions), fmtInt(e.clicks),
+              e.spend.toFixed(2), e.revenue.toFixed(2),
+              fmtPct(e.ctr) + "（第" + e.rank_ctr + "）",
+              fmt2(e.cpc) + "（第" + e.rank_cpc + "）",
+              fmt2(e.roas) + "（第" + e.rank_roas + "）", focus];
+            return "<tr>" + cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("")
+              + (e.flags.length
+                  ? '<td class="flag">' + esc(e.flags.join("；")) + "</td>"
+                  : "<td>—</td>")
+              + "</tr>";
+          }).join("")
+        + "</tbody></table></div></section>";
+    });
 
     // 3) Period summaries.
     PERIODS.forEach(function(p){
@@ -248,7 +268,7 @@
         + HEADERS.map(function(h){ return "<th>" + h + "</th>"; }).join("")
         + "</tr></thead><tbody>"
         + rows.map(function(r, idx){
-            return '<tr' + (idx === rows.length-1 ? ' class="total"' : "") + ">"
+            return '<tr' + (r[0].indexOf('合计') === 0 ? ' class="total"' : "") + ">"
               + r.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
           }).join("")
         + "</tbody></table></div></section>";
@@ -269,14 +289,14 @@
     }
 
     result.innerHTML = html;
-    result.querySelectorAll("[data-copy-alerts]").forEach(function(btn){
+    result.querySelectorAll("[data-copy-palerts]").forEach(function(btn){
       btn.addEventListener("click", function(){
-        copyText(out.insights.alerts_markdown, "报警已复制");
+        copyText(blocks[Number(btn.getAttribute("data-copy-palerts"))].alerts_markdown, "报警已复制");
       });
     });
-    result.querySelectorAll("[data-copy-ranking]").forEach(function(btn){
+    result.querySelectorAll("[data-copy-pranking]").forEach(function(btn){
       btn.addEventListener("click", function(){
-        copyText(out.insights.ranking_markdown, "排行榜已复制");
+        copyText(blocks[Number(btn.getAttribute("data-copy-pranking"))].ranking_markdown, "排行榜已复制");
       });
     });
     result.querySelectorAll("[data-copy-md]").forEach(function(btn){
