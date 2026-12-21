@@ -105,6 +105,22 @@
   .sel-btn.active .badge{background:#fff;color:#dc2626}
   @media (max-width:560px){ .sel-label{flex-basis:60px;font-size:12.5px}
     .sel-btn{flex:1 1 42%;justify-content:center} }
+  .badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .badge-pill{border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);
+    border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13.5px}
+  .steps b{color:var(--ink)}
+  .platform-line{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.7}
+  .platform-line b{color:var(--ink)}
+  button{min-height:44px}
+  .conclusion{border:1px solid #fecaca;background:#fef2f2;color:#991b1b;
+    border-radius:var(--radius);padding:14px 16px;margin-top:16px;font-size:15.5px;font-weight:650}
+  .conclusion.ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
+  @media (prefers-color-scheme: dark){ .conclusion{border-color:#7f1d1d;background:#2a1215;color:#fca5a5} }
+  .stat.alarm .num{color:#dc2626}
+  .scroll-hint{display:none;color:var(--muted);font-size:12px;margin-top:6px}
+  @media (max-width:560px){ table{font-size:14px} .scroll-hint{display:block}
+    header h1{font-size:20px} .wrap{padding:14px 12px 40px} }
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -115,26 +131,32 @@
 <div class="wrap">
   <header>
     <h1>AdMetric Guard</h1>
-    <p>拖入广告报表，顶部总览先看全貌，再点选平台，只看选中的那个平台、按它自己的重点分析：千川看成交成本、巨量看素材衰退、磁力看直播转化、小红书看互动收藏、搜索看关键词、电商看投入产出比、Meta看漏斗、TikTok看视频播放、Amazon看广告销售占比、Shopify看订单转化。人民币和美元分开算。文件只在你浏览器里处理，不上传。</p>
+    <p>广告报表拖进来，先告诉你哪组在烧钱、哪条素材在衰退，再出周报月报季报年报。每个平台按它自己的重点分析。</p>
+    <div class="badges"><span class="badge-pill">🔒 本地处理，数据不上传</span><span class="badge-pill">不调用 AI，零 Token 成本</span><span class="badge-pill">免费使用</span></div>
+    <div class="steps"><span><b>1</b> 从平台导出 CSV</span><span>→</span><span><b>2</b> 拖进下面框里</span><span>→</span><span><b>3</b> 看报警，复制周报</span></div>
   </header>
 
   <div class="card">
     <div id="drop" role="button" tabindex="0" aria-label="选择或拖入 CSV 文件">
       <div class="big">把广告报表 CSV 拖到这里（可多个一起拖）</div>
-      <div class="small">或点击选择文件 · 国内投流：巨量引擎/巨量千川/磁力引擎/腾讯广告/小红书聚光/百度营销；国内电商：淘宝万相台/京东京准通/拼多多；国外投流：Meta/TikTok Ads/Google Ads；国外电商：Amazon Ads/Shopee Ads/Lazada Sponsored；独立站：Shopify，自动识别合并</div>
+      <div class="small">或点击选择文件 · 多个平台的报表可一起拖，自动识别合并</div>
     </div>
     <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden" multiple>
     <div class="row">
       <button id="paste-toggle" type="button">粘贴报表文本</button>
-      <button id="sample" type="button">用示例数据试一下</button>
+      <button id="sample" class="primary" type="button">没文件？用示例数据试一下</button>
     </div>
     <div id="paste-box" class="hidden">
       <textarea id="paste" placeholder="把 CSV 内容粘贴到这里，例如：&#10;date,campaign,impressions,clicks,spend,revenue&#10;2026-12-01,单只款,10000,250,90,360"></textarea>
       <div class="row"><button id="paste-go" class="primary" type="button">开始分析</button></div>
     </div>
+    <p class="platform-line"><b>支持平台</b>　国内投流：巨量引擎、巨量千川、磁力引擎、腾讯广告、小红书聚光、百度营销　·　国内电商：淘宝万相台、京东京准通、拼多多　·　国外投流：Meta、TikTok Ads、Google Ads　·　国外电商：Amazon Ads、Shopee Ads、Lazada Sponsored　·　独立站：Shopify。其他平台的 CSV 也能读，走通用分析。</p>
   </div>
 
-  <div id="result"></div>
+  <div id="result"><div class="card" style="text-align:center;color:var(--muted)">
+    <p style="margin:6px 0;font-size:15px;color:var(--ink);font-weight:600">还没有数据</p>
+    <p style="margin:0;font-size:13.5px">把报表拖进上面的框，或点「用示例数据试一下」先看效果。<br>分析结果会出现在这里：先报警，再排行榜，最后周报月报季报年报。</p>
+  </div></div>
 
   <p class="note">核心逻辑由 MoonBit 编写（报警 + 排行榜 + 周期汇总），编译为 JS 在本地运行，与命令行版同一套代码。空值、重复行这类先自动整理：待整理行不计入汇总，单独列在最后，整理好再拖进来即可。</p>
 </div>
@@ -236,10 +258,12 @@
 
   function fmtInt(x){ return Math.round(x).toLocaleString("zh-CN"); }
   function fmt2(x){ return x === null || x === undefined ? "—" : x.toFixed(2); }
-  function fmtPct(x){ return x === null || x === undefined ? "—" : (x*100).toFixed(2) + "%"; }
+  function fmtPct(x){ return x === null || x === undefined ? "—" : (x*100).toFixed(1) + "%"; }
+  function curSym(c){ return c === "CNY" ? "¥" : (c === "USD" ? "$" : ""); }
+  function fmtMoney(x, c){ return curSym(c) + x.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 
   function rowCells(period, group, currency, imp, clk, spend, rev){
-    return [period, group, currency || "—", fmtInt(imp), fmtInt(clk), spend.toFixed(2), rev.toFixed(2),
+    return [period, group, currency || "—", fmtInt(imp), fmtInt(clk), fmtMoney(spend,currency), fmtMoney(rev,currency),
       fmtPct(imp > 0 ? clk/imp : null),
       fmt2(clk > 0 ? spend/clk : null),
       fmt2(imp > 0 ? spend/imp*1000 : null),
@@ -314,9 +338,11 @@
     return rows;
   }
 
+  function rawCell(c){ return String(c).replace(/[¥$,]/g,"").replace(/%$/,""); }
   function toTsv(rows){
     return [HEADERS.join("\t")].concat(rows.map(function(r){
-      return r.type === "group" ? "【" + r.label + "】" : r.cells.join("\t");
+      return r.type === "group" ? "【" + r.label + "】"
+        : r.cells.map(rawCell).join("\t");
     })).join("\n");
   }
 
@@ -336,11 +362,41 @@
     });
   }
 
+  function showError(title, tips){
+    result.innerHTML = '<div class="issues warn"><h2>' + esc(title) + '</h2><ul>'
+      + tips.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("")
+      + '</ul><div class="row"><button type="button" onclick="document.getElementById(\'sample\').click()">先用示例数据看效果</button></div></div>';
+    result.scrollIntoView({behavior:"smooth", block:"start"});
+  }
   function analyze(csv){
-    if (!csv || !csv.trim()){ showToast("没有读到内容"); return; }
+    if (!csv || !csv.trim()){
+      showError("没有读到内容", ["拖进来的文件是空的，或粘贴框里没填东西。",
+        "下一步：从广告平台导出 CSV 报表，再拖进来；或点下面用示例数据先看效果。"]);
+      return;
+    }
+    var firstLine = csv.split("\n").filter(function(l){ return l.trim(); })[0] || "";
+    if (firstLine.indexOf(",") < 0 && firstLine.indexOf("\t") < 0){
+      showError("这个文件看起来不是报表 CSV", [
+        "报表文件第一行应该是列名，比如：日期、广告组、展示、点击、花费。",
+        "如果是 Excel（.xlsx）文件，先在 Excel 里另存为 CSV 再拖进来。",
+        "如果是截图或图片，这个工具读不了，请从平台后台导出数据文件。"]);
+      return;
+    }
     var out;
     try { out = JSON.parse(window.__admetricAnalyze(csv)); }
-    catch(e){ showToast("分析失败：文件格式可能不对"); return; }
+    catch(e){
+      showError("这份报表没分析出来", [
+        "请确认文件是从平台导出的 CSV，第一行是列名。",
+        "换一份重新导出再拖进来，或先用示例数据看效果。"]);
+      return;
+    }
+    var weekGroups = (out.summaries.week.data.groups || []);
+    if (!weekGroups.length){
+      showError("读到了文件，但没找到可分析的数据行", [
+        "报表里至少要有日期、展示、点击、花费这几列，且有数据行。",
+        "检查是不是导出了空报表，或只导出了表头；重新导出再拖进来。"]);
+      return;
+    }
 
     var insights = out.insights.data;
     var blocks = insights.platforms && insights.platforms.length
@@ -383,8 +439,9 @@
       return '<div class="result-top"><section class="card"><div class="overview">'
         + '<div class="stat"><span class="num">' + blocks.length + '</span><span class="lab">识别到平台</span></div>'
         + '<div class="stat"><span class="num">' + presentGroupCount + '</span><span class="lab">分属分组</span></div>'
-        + '<div class="stat"><span class="num">' + alertCount + '</span><span class="lab">烧钱报警（条）</span></div>'
-        + '</div></section>' + selectorHtml() + '</div>';
+        + '<div class="stat' + (alertCount ? ' alarm' : '') + '"><span class="num">' + alertCount + '</span><span class="lab">烧钱报警（条）</span></div>'
+        + '</div><div class="row"><button type="button" id="again">换一份报表</button>'
+        + '<button type="button" id="clear">清除结果</button></div></section>' + selectorHtml() + '</div>';
     }
 
     function selBtn(item){
@@ -442,7 +499,7 @@
         + block.ranking.map(function(e, idx){
             var focus = e.focus_label + " " + (e.focus_is_percent ? fmtPct(e.focus_value) : fmt2(e.focus_value));
             var cells = [String(idx+1), e.group, fmtInt(e.impressions), fmtInt(e.clicks),
-              e.spend.toFixed(2), e.revenue.toFixed(2),
+              fmtMoney(e.spend, block.currency), fmtMoney(e.revenue, block.currency),
               fmtPct(e.ctr) + "（第" + e.rank_ctr + "）",
               fmt2(e.cpc) + "（第" + e.rank_cpc + "）",
               fmt2(e.roas) + "（第" + e.rank_roas + "）", focus];
@@ -502,7 +559,7 @@
               : (r.type === "subtotal" ? ' class="subtotal"' : "")) + ">"
               + r.cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
           }).join("")
-        + "</tbody></table></div></section>";
+        + '</tbody></table></div><p class="scroll-hint">表格可左右滑动查看全部列</p></section>';
     }
 
     function issuesHtml(){
@@ -519,6 +576,15 @@
       return '<div class="issues ok"><h2>自动整理完成，全部行已整理入表</h2></div>';
     }
 
+    function conclusionHtml(){
+      if (!alertCount) return '<div class="conclusion ok">结论：没有烧钱报警，花费和成本都在正常范围，看排行榜决定加哪条预算。</div>';
+      var first = null;
+      for (var i = 0; i < blocks.length; i++){
+        if (blocks[i].alerts.length){ first = blocks[i]; break; }
+      }
+      return '<div class="conclusion">结论：' + alertCount + ' 条烧钱报警，先处理这一条——'
+        + esc(first.alerts[0].message) + '</div>';
+    }
     function detailHtml(){
       if (selected === -1){
         // Overview tab: all-platform summaries, grouped and split by currency.
@@ -537,7 +603,7 @@
 
     function render(scroll){
       copyStore = {}; copySeq = 0;
-      result.innerHTML = overviewHtml() + detailHtml();
+      result.innerHTML = overviewHtml() + conclusionHtml() + detailHtml();
       result.querySelectorAll("[data-select]").forEach(function(btn){
         btn.addEventListener("click", function(){
           selected = Number(btn.getAttribute("data-select"));
@@ -547,8 +613,18 @@
       result.querySelectorAll("[data-copy-store]").forEach(function(btn){
         btn.addEventListener("click", function(){
           var entry = copyStore[btn.getAttribute("data-copy-store")];
-          if (entry) copyText(entry.text, entry.msg);
+          if (entry){
+            copyText(entry.text, entry.msg);
+            var old = btn.textContent; btn.textContent = "✓ 已复制";
+            setTimeout(function(){ btn.textContent = old; }, 1600);
+          }
         });
+      });
+      var again = document.getElementById("again");
+      if (again) again.addEventListener("click", function(){ fileInput.click(); });
+      var clear = document.getElementById("clear");
+      if (clear) clear.addEventListener("click", function(){
+        result.innerHTML = ""; window.scrollTo({top:0, behavior:"smooth"});
       });
       if (scroll) result.scrollIntoView({behavior:"smooth", block:"start"});
     }
@@ -592,7 +668,12 @@
   drop.addEventListener("keydown", function(e){
     if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
   });
-  fileInput.addEventListener("change", function(){ readFiles(fileInput.files); });
+  fileInput.addEventListener("change", function(){
+    readFiles(fileInput.files); fileInput.value = "";
+  });
+  ["dragover","drop"].forEach(function(ev){
+    document.addEventListener(ev, function(e){ e.preventDefault(); });
+  });
   ["dragenter","dragover"].forEach(function(ev){
     drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
   });
@@ -614,6 +695,7 @@
     analyze(document.getElementById("paste").value);
   });
   document.getElementById("sample").addEventListener("click", function(){ analyze(SAMPLE); });
+  if (/[?&]sample=1/.test(location.search)){ analyze(SAMPLE); window.scrollTo(0,0); }
 })();
 </script>
 </body>
