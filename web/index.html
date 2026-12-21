@@ -180,6 +180,15 @@
       <div class="small">或点击选择文件 · 多个平台的报表可一起拖，自动识别合并</div>
     </div>
     <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden" multiple>
+    <div class="row" style="align-items:center">
+      <label style="font-size:13.5px;color:var(--muted)">目标 CPA（选填）
+        <input id="target-cpa" type="number" min="0" step="any" placeholder="如 50"
+          style="width:90px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)"></label>
+      <label style="font-size:13.5px;color:var(--muted)">目标 ROAS（选填）
+        <input id="target-roas" type="number" min="0" step="any" placeholder="如 3"
+          style="width:90px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)"></label>
+      <span style="font-size:12.5px;color:var(--muted)">填了目标，烧钱报警按消耗目标 CPA 的倍数分级（1 倍观察 / 2 倍警告 / 3 倍紧急）；不填按历史基线判断并明示。</span>
+    </div>
     <div class="row">
       <button id="paste-toggle" type="button">粘贴报表文本</button>
       <button id="sample" class="primary" type="button">没文件？用示例数据试一下</button>
@@ -368,9 +377,17 @@
         if (allCurrencies.indexOf(c) < 0) allCurrencies.push(c);
       });
       allCurrencies.forEach(function(c){
-        var t = sumGroups(data.groups.filter(function(g){ return (g.currency || "") === c; }));
+        var inCurrency = data.groups.filter(function(g){ return (g.currency || "") === c; });
+        var hasAd = inCurrency.some(function(g){
+          return normalizePlatform(g.platform) !== "Shopify" && g.platform;
+        });
+        // Attributed total excludes store sales: the same order may
+        // already be claimed by an ad platform (see MER overview).
+        var t = sumGroups(hasAd
+          ? inCurrency.filter(function(g){ return normalizePlatform(g.platform) !== "Shopify"; })
+          : inCurrency);
         rows.push({type:"total", cells:rowCells(
-          "全部合计（" + (c || "未标注币种") + "）", "", c, t[0], t[1], t[2], t[3])});
+          "全部合计·归因收入（" + (c || "未标注币种") + "，可能重复归因）", "", c, t[0], t[1], t[2], t[3])});
       });
     }
     return rows;
@@ -446,8 +463,16 @@
         "如果是截图或图片，这个工具读不了，请从平台后台导出数据文件。"]);
       return;
     }
+    var targetCpa = parseFloat((document.getElementById("target-cpa")||{}).value) || 0;
+    var targetRoas = parseFloat((document.getElementById("target-roas")||{}).value) || 0;
+    try { localStorage.setItem("admetric-targets-v1",
+      JSON.stringify({cpa:targetCpa, roas:targetRoas})); } catch(e){}
     var out;
-    try { out = JSON.parse(window.__admetricAnalyze(csv)); }
+    try {
+      out = JSON.parse(window.__admetricAnalyzeTargets
+        ? window.__admetricAnalyzeTargets(csv, targetCpa, targetRoas)
+        : window.__admetricAnalyze(csv));
+    }
     catch(e){
       showError("这份报表没分析出来", [
         "请确认文件是从平台导出的 CSV，第一行是列名。",
@@ -692,10 +717,45 @@
       return '<div class="conclusion">结论：' + alertCount + ' 条烧钱报警，先处理这一条——'
         + esc(first.alerts[0].message) + '</div>';
     }
+    function overviewCardsHtml(){
+      var ov = out.overview;
+      if (!ov || !ov.by_currency || !ov.by_currency.length) return "";
+      var cards = ov.by_currency.map(function(c){
+        var byPlatform = (c.attributed_by_platform || []).map(function(x){
+          return esc(normalizePlatform(x.platform)) + " " + fmtMoney(x.revenue, c.currency);
+        }).join(" · ");
+        return '<div class="card summary"><h2 style="font-size:16px;margin:0">跨平台总览'
+          + (c.currency ? "（" + esc(c.currency) + "）" : "") + '</h2>'
+          + '<div class="overview" style="margin-top:12px">'
+          + '<div class="stat"><span class="num">' + fmtMoney(c.ad_spend, c.currency) + '</span><span class="lab">总广告花费</span></div>'
+          + '<div class="stat"><span class="num">' + fmtMoney(c.attributed_revenue, c.currency) + '</span><span class="lab">平台归因收入（可能重复归因）</span></div>'
+          + '<div class="stat"><span class="num">' + (c.store_sales === null ? "—" : fmtMoney(c.store_sales, c.currency)) + '</span><span class="lab">店铺实际销售额（Shopify）</span></div>'
+          + '<div class="stat"><span class="num">' + (c.mer === null ? "无法计算" : c.mer.toFixed(2)) + '</span><span class="lab">MER = 店铺销售额 / 广告花费</span></div>'
+          + '</div>'
+          + (byPlatform ? '<p style="margin:10px 0 0;color:var(--muted);font-size:13px">归因收入分平台：' + byPlatform + '</p>' : "")
+          + '<p style="margin:6px 0 0;color:var(--muted);font-size:13px">'
+          + (c.mer === null
+              ? "无店铺（Shopify）数据，无法计算 MER；平台归因收入不直接合计冒充总收入。"
+              : "同一订单可能被多个广告平台重复归因，判断整体效率请看 MER，不要把各平台归因收入相加。")
+          + '</p></div>';
+      }).join("");
+      return cards;
+    }
+    function dedupeHtml(){
+      var d = out.dedupe;
+      if (!d || (!d.removed_exact && !(d.overlap_warnings || []).length)) return "";
+      var items = [];
+      if (d.removed_exact) items.push("检测到完全重复的行 " + d.removed_exact
+        + " 行（同一文件重复拖入或重叠导出），已默认去重，只计一次。");
+      (d.overlap_warnings || []).forEach(function(w){ items.push(w); });
+      return '<div class="issues warn"><h2>重复导入检测</h2><ul>'
+        + items.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("")
+        + "</ul></div>";
+    }
     function detailHtml(){
       if (selectedGroup === -1){
         // Overview tab: all-platform summaries, grouped and split by currency.
-        return PERIODS.map(function(p){
+        return overviewCardsHtml() + PERIODS.map(function(p){
           return summarySection(p[1] + '（全部平台，按五组分段）',
             groupedTableRows(out.summaries[p[0]].data));
         }).join("") + issuesHtml();
@@ -728,7 +788,7 @@
     }
     function render(scroll){
       copyStore = {}; copySeq = 0;
-      result.innerHTML = sampleBannerHtml() + guestBannerHtml() + overviewHtml() + conclusionHtml() + detailHtml();
+      result.innerHTML = sampleBannerHtml() + guestBannerHtml() + overviewHtml() + dedupeHtml() + conclusionHtml() + detailHtml();
       result.querySelectorAll("[data-group]").forEach(function(btn){
         btn.addEventListener("click", function(){
           selectedGroup = Number(btn.getAttribute("data-group"));
@@ -845,6 +905,13 @@
     analyze(document.getElementById("paste").value);
   });
   document.getElementById("sample").addEventListener("click", function(){ analyze(SAMPLE, true); });
+  try {
+    var savedTargets = JSON.parse(localStorage.getItem("admetric-targets-v1") || "null");
+    if (savedTargets){
+      if (savedTargets.cpa) document.getElementById("target-cpa").value = savedTargets.cpa;
+      if (savedTargets.roas) document.getElementById("target-roas").value = savedTargets.roas;
+    }
+  } catch(e){}
   var savedRecord = loadGuestRecord();
   if (!/[?&]sample=1/.test(location.search) && savedRecord){
     analyze(savedRecord.csv, false, savedRecord.savedAt);

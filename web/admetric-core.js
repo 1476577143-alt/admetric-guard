@@ -133,7 +133,7 @@ function _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard6DayRowE(param0, pa
   this.buf = param0;
   this.len = param1;
 }
-function _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21) {
+function _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23) {
   this.date = param0;
   this.ordinal = param1;
   this.group = param2;
@@ -156,6 +156,8 @@ function _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(param0, param1, param
   this.video_3s = param19;
   this.video_complete = param20;
   this.checkouts = param21;
+  this.video_2s = param22;
+  this.video_6s = param23;
 }
 function _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard5AlertE(param0, param1) {
   this.buf = param0;
@@ -169,7 +171,7 @@ function _M0TP2161476577143_2dalt16admetric_2dguard5Alert(param0, param1, param2
   this.date = param4;
   this.message = param5;
 }
-function _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25) {
+function _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26, param27) {
   this.group = param0;
   this.platform = param1;
   this.currency = param2;
@@ -187,15 +189,17 @@ function _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(param0, param1, pa
   this.video_3s = param14;
   this.video_complete = param15;
   this.checkouts = param16;
-  this.has_revenue = param17;
-  this.has_conversions = param18;
-  this.has_orders = param19;
-  this.rank_ctr = param20;
-  this.rank_cpc = param21;
-  this.rank_roas = param22;
-  this.ctr_early = param23;
-  this.ctr_late = param24;
-  this.flags = param25;
+  this.video_2s = param17;
+  this.video_6s = param18;
+  this.has_revenue = param19;
+  this.has_conversions = param20;
+  this.has_orders = param21;
+  this.rank_ctr = param22;
+  this.rank_cpc = param23;
+  this.rank_roas = param24;
+  this.ctr_early = param25;
+  this.ctr_late = param26;
+  this.flags = param27;
 }
 function _M0TPB5ArrayGdE(param0, param1) {
   this.buf = param0;
@@ -219,60 +223,65 @@ function _M0TP2161476577143_2dalt16admetric_2dguard8Insights(param0, param1, par
   this.alerts = param1;
   this.platforms = param2;
 }
+function _M0TPB5ArrayGUsdEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 var _M0FP4161476577143_2dalt16admetric_2dguard3cmd3web17register__analyze = (f) => { globalThis.__admetricAnalyze = f; };
+var _M0FP4161476577143_2dalt16admetric_2dguard3cmd3web26register__analyze__targets = (f) => { globalThis.__admetricAnalyzeTargets = f; };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
-var _M0MPB4Iter4nextN6constrS336GcE = 0;
-var _M0MPB4Iter4nextN6constrS337GcE = 0;
-var _M0MPB4Iter4IterN6constrS348GcE = 0;
-var _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1276 = new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile("Google Ads", "搜索广告", "USD", "按关键词/广告组看点击成本和点击到转化的转化率；贵词无转化先降价或暂停", "keyword_conversion_rate");
-var _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1277 = new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile("TikTok Ads", "海外短视频投流", "USD", "看视频播放、3 秒/完播与转化：播放高转化低先查落地页，完播掉先换素材开头", "video_conversion_rate");
-var _M0MPC16string10StringView4findN6constrS478 = 0;
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS818 = new _M0TPC16string10StringView("¥", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS819 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS820 = new _M0TPC16string10StringView("￥", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS821 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS822 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS823 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS824 = new _M0TPC16string10StringView("€", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS825 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS826 = new _M0TPC16string10StringView("£", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS827 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS828 = new _M0TPC16string10StringView("USD", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS829 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS830 = new _M0TPC16string10StringView("CNY", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS831 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS832 = new _M0TPC16string10StringView("RMB", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS833 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS834 = new _M0TPC16string10StringView("元", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS835 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6recordS982 = new _M0TP2161476577143_2dalt16admetric_2dguard5Issue(1, "empty_file", "", "", "", "CSV has no rows");
-var _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6constrS983 = new _M0DTPC16option6OptionGdE4Some(0);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1617 = new _M0TPC16string10StringView("usd", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1618 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1619 = new _M0TPC16string10StringView("美元", 0, 2);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1620 = new _M0TPC16string10StringView("cny", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1621 = new _M0TPC16string10StringView("rmb", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1622 = new _M0TPC16string10StringView("¥", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1623 = new _M0TPC16string10StringView("￥", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1624 = new _M0TPC16string10StringView("人民币", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1625 = new _M0TPC16string10StringView("（元）", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1626 = new _M0TPC16string10StringView("(元)", 0, 3);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1641 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1642 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1643 = new _M0TPC16string10StringView("年", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1644 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1645 = new _M0TPC16string10StringView("月", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1646 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1647 = new _M0TPC16string10StringView("日", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1648 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1649 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1650 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6constrS1651 = 3;
-var _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1761 = new _M0DTPC16option6OptionGdE4Some(0);
-var _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1762 = new _M0DTPC16option6OptionGdE4Some(0);
-var _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6recordS1105 = new _M0TP2161476577143_2dalt16admetric_2dguard5Issue(1, "missing_column", "campaign", "", "", "no campaign/ad group column; all rows grouped together");
-var _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6constrS1106 = new _M0DTPC16option6OptionGdE4Some(0);
-var _M0FP2161476577143_2dalt16admetric_2dguard13split__joinedN9separatorS1947 = "\n@@@ADMETRIC_FILE@@@\n";
+var _M0MPB4Iter4nextN6constrS365GcE = 0;
+var _M0MPB4Iter4nextN6constrS366GcE = 0;
+var _M0MPB4Iter4IterN6constrS377GcE = 0;
+var _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1342 = new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile("Google Ads", "搜索广告", "USD", "完整支持 Search 关键词报表（按关键词看点击成本与转化率，官方转化率=转化/可追踪转化的互动，报表以点击近似）；Shopping/Performance Max/Display/Video 先做基础汇总", "keyword_conversion_rate");
+var _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1343 = new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile("TikTok Ads", "海外短视频投流", "USD", "看视频播放与转化：按报表实际列看 2 秒/6 秒播放率与完播率（无对应字段不判断，不套 3 秒标准）；播放高转化低先查落地页", "video_conversion_rate");
+var _M0MPC16string10StringView4findN6constrS507 = 0;
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS875 = new _M0TPC16string10StringView("¥", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS876 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS877 = new _M0TPC16string10StringView("￥", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS878 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS879 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS880 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS881 = new _M0TPC16string10StringView("€", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS882 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS883 = new _M0TPC16string10StringView("£", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS884 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS885 = new _M0TPC16string10StringView("USD", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS886 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS887 = new _M0TPC16string10StringView("CNY", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS888 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS889 = new _M0TPC16string10StringView("RMB", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS890 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS891 = new _M0TPC16string10StringView("元", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS892 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6recordS1039 = new _M0TP2161476577143_2dalt16admetric_2dguard5Issue(1, "empty_file", "", "", "", "CSV has no rows");
+var _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6constrS1040 = new _M0DTPC16option6OptionGdE4Some(0);
+var _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6recordS1162 = new _M0TP2161476577143_2dalt16admetric_2dguard5Issue(1, "missing_column", "campaign", "", "", "no campaign/ad group column; all rows grouped together");
+var _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6constrS1163 = new _M0DTPC16option6OptionGdE4Some(0);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1714 = new _M0TPC16string10StringView("usd", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1715 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1716 = new _M0TPC16string10StringView("美元", 0, 2);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1717 = new _M0TPC16string10StringView("cny", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1718 = new _M0TPC16string10StringView("rmb", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1719 = new _M0TPC16string10StringView("¥", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1720 = new _M0TPC16string10StringView("￥", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1721 = new _M0TPC16string10StringView("人民币", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1722 = new _M0TPC16string10StringView("（元）", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1723 = new _M0TPC16string10StringView("(元)", 0, 3);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1738 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1739 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1740 = new _M0TPC16string10StringView("年", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1741 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1742 = new _M0TPC16string10StringView("月", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1743 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1744 = new _M0TPC16string10StringView("日", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1745 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1746 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1747 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6constrS1748 = 3;
+var _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1858 = new _M0DTPC16option6OptionGdE4Some(0);
+var _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1859 = new _M0DTPC16option6OptionGdE4Some(0);
+var _M0FP2161476577143_2dalt16admetric_2dguard13split__joinedN9separatorS2133 = "\n@@@ADMETRIC_FILE@@@\n";
 function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRPB5ArrayGsEEE(dst, dst_offset, src, src_offset, len) {
   if (dst === src && dst_offset < src_offset) {
     let _tmp = 0;
@@ -638,13 +647,13 @@ function _M0MPB4Iter4nextGcE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === -1) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS337GcE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS366GcE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS336GcE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS365GcE;
     }
   }
   return result;
@@ -662,7 +671,7 @@ function _M0MPB4Iter4IterGcE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS348GcE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS377GcE;
   }
   return new _M0TPB4IterGcE(f, size_hint$2);
 }
@@ -884,7 +893,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS478;
+      return _M0MPC16string10StringView4findN6constrS507;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -1375,7 +1384,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard20is__digit__or__comma(c) {
   return c >= 48 && c <= 57 || c === 44;
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard13parse__number(raw) {
-  const cleaned = _M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(raw), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS818, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS819), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS820, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS821), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS822, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS823), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS824, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS825), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS826, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS827), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS828, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS829), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS830, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS831), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS832, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS833), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS834, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS835);
+  const cleaned = _M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(raw), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS875, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS876), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS877, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS878), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS879, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS880), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS881, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS882), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS883, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS884), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS885, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS886), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS887, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS888), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS889, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS890), _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS891, _M0FP2161476577143_2dalt16admetric_2dguard13parse__numberN6recordS892);
   const chars = _M0MPC16string6String9to__array(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(cleaned));
   let end = chars.len;
   let percent = false;
@@ -1682,7 +1691,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15column__aliases(field) {
       return new _M0TPB5ArrayGsE(["spend", "cost", "amount spent", "amount spent usd", "amount spent cny", "total cost", "expense", "ad spend", "total spend", "花费", "消耗", "费用", "花费金额", "消耗金额", "总花费", "广告花费", "消费", "总消耗", "总消费", "广告消耗", "消耗元", "花费元", "消费元"], 23);
     }
     case "revenue": {
-      return new _M0TPB5ArrayGsE(["revenue", "conversion value", "conversions value", "total conversion value", "purchase conversion value", "purchases conversion value", "gmv", "7 day total sales", "total sales", "sales amount", "收入", "转化价值", "购买转化价值", "总收入", "成交金额", "总成交金额", "交易额", "支付金额", "订单金额", "销售额"], 20);
+      return new _M0TPB5ArrayGsE(["revenue", "conv value", "conversion value", "conversions value", "total conversion value", "purchase conversion value", "purchases conversion value", "gmv", "7 day total sales", "total sales", "sales amount", "收入", "转化价值", "购买转化价值", "总收入", "成交金额", "总成交金额", "交易额", "支付金额", "订单金额", "销售额"], 21);
     }
     case "conversions": {
       return new _M0TPB5ArrayGsE(["conversions", "conversion", "purchases", "purchase", "转化", "转化次数", "转化量", "转化数", "购买", "购买次数", "支付订单数"], 11);
@@ -1702,8 +1711,14 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15column__aliases(field) {
     case "video_views": {
       return new _M0TPB5ArrayGsE(["video views", "live views", "视频播放量", "播放量", "播放次数", "直播观看人数", "观看人数", "直播间观看人数"], 8);
     }
+    case "video_2s": {
+      return new _M0TPB5ArrayGsE(["video_2s", "2-second video views", "2秒播放量", "2s播放量"], 4);
+    }
     case "video_3s": {
-      return new _M0TPB5ArrayGsE(["video_3s", "video 3s", "6-second video views", "3-second video views", "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量"], 9);
+      return new _M0TPB5ArrayGsE(["video_3s", "video 3s", "3-second video views", "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数", "3秒完播量"], 8);
+    }
+    case "video_6s": {
+      return new _M0TPB5ArrayGsE(["video_6s", "6-second video views", "6秒播放量", "6s播放量"], 4);
     }
     case "video_complete": {
       return new _M0TPB5ArrayGsE(["video_complete", "video complete", "video completions", "100% video views", "完播量", "完播次数", "完播人数"], 7);
@@ -2031,7 +2046,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einner(input
   const rows = _M0FP2161476577143_2dalt16admetric_2dguard10parse__csv(input);
   const issues = new _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard5IssueE([], 0);
   if (rows.len === 0) {
-    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(issues, _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6recordS982);
+    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(issues, _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6recordS1039);
     return new _M0TP2161476577143_2dalt16admetric_2dguard6Report(0, issues);
   }
   if (0 >= rows.len) {
@@ -2118,7 +2133,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einner(input
       if (_tmp$2) {
         revenue = _M0FP2161476577143_2dalt16admetric_2dguard13numeric__cell(row, revenue_col, "revenue", row_no, issues);
       } else {
-        revenue = _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6constrS983;
+        revenue = _M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einnerN6constrS1040;
       }
       if (impressions.$tag === 1) {
         const _Some = impressions;
@@ -2429,7 +2444,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csv(input, granu
   const currency_col = _M0FP2161476577143_2dalt16admetric_2dguard10exact__col(headers, "currency");
   const category_col = _M0FP2161476577143_2dalt16admetric_2dguard10exact__col(headers, "category");
   if (group_col < 0) {
-    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(issues, _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6recordS1105);
+    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(issues, _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6recordS1162);
   }
   const seen_group_dates = new _M0TPB5ArrayGsE([], 0);
   let r = 1;
@@ -2458,7 +2473,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csv(input, granu
       const impressions = _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, impressions_col);
       const clicks = _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, clicks_col);
       const spend = _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, spend_col);
-      const revenue = revenue_col < 0 || _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, revenue_col) === "" ? _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6constrS1106 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, revenue_col);
+      const revenue = revenue_col < 0 || _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, revenue_col) === "" ? _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csvN6constrS1163 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, revenue_col);
       _L: {
         _L$2: {
           if (period === undefined) {
@@ -2731,6 +2746,49 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(repor
     if (_ < _bind$7) {
       const currency = _bind$8[_];
       const total = new _M0TP2161476577143_2dalt16admetric_2dguard12GroupSummary("合计", "", "", currency, "", 0, 0, 0, 0, 0, 0, 0, 0);
+      const _p$3 = report.groups;
+      let has_ad_platform;
+      let _p$4;
+      _L: {
+        _L$2: {
+          const _p$5 = _p$3.len;
+          const _p$6 = _p$3.buf;
+          let _tmp$4 = 0;
+          while (true) {
+            const _p$7 = _tmp$4;
+            if (_p$7 < _p$5) {
+              const _p$8 = _p$6[_p$7];
+              let _tmp$5;
+              if (_p$8.currency === currency) {
+                let _tmp$6;
+                const _p$9 = _p$8.platform;
+                const _p$10 = "Shopify";
+                if (!(_p$9 === _p$10)) {
+                  const _p$11 = _p$8.platform;
+                  const _p$12 = "";
+                  _tmp$6 = !(_p$11 === _p$12);
+                } else {
+                  _tmp$6 = false;
+                }
+                _tmp$5 = _tmp$6;
+              } else {
+                _tmp$5 = false;
+              }
+              if (_tmp$5) {
+                _p$4 = true;
+                break _L$2;
+              }
+              _tmp$4 = _p$7 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          has_ad_platform = false;
+          break _L;
+        }
+        has_ad_platform = _p$4;
+      }
       const _bind$9 = report.groups;
       const _bind$10 = _bind$9.len;
       const _bind$11 = _bind$9.buf;
@@ -2743,7 +2801,9 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(repor
             total.impressions = total.impressions + group.impressions;
             total.clicks = total.clicks + group.clicks;
             total.spend = total.spend + group.spend;
-            total.revenue = total.revenue + group.revenue;
+            if (!(has_ad_platform && group.platform === "Shopify")) {
+              total.revenue = total.revenue + group.revenue;
+            }
             total.orders = total.orders + group.orders;
             total.add_to_cart = total.add_to_cart + group.add_to_cart;
             total.favorites = total.favorites + group.favorites;
@@ -2756,8 +2816,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(repor
         }
       }
       const label = currencies.len <= 1 || currency === "" ? "合计" : `合计（${currency}）`;
-      const _p$3 = _M0FP2161476577143_2dalt16admetric_2dguard13markdown__row(label, "", total);
-      out.val = `${out.val}${_p$3}`;
+      const _p$5 = _M0FP2161476577143_2dalt16admetric_2dguard13markdown__row(label, "", total);
+      out.val = `${out.val}${_p$5}`;
       _M0IPB13StringBuilderPB6Logger11write__char(out, 10);
       _tmp$3 = _ + 1 | 0;
       continue;
@@ -2769,6 +2829,36 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(repor
     const _p$3 = "\n人民币与美元分开合计，不混算。";
     out.val = `${out.val}${_p$3}`;
   }
+  const platform_names = new _M0TPB5ArrayGsE([], 0);
+  const _bind$9 = report.groups;
+  const _bind$10 = _bind$9.len;
+  const _bind$11 = _bind$9.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const _ = _tmp$4;
+    if (_ < _bind$10) {
+      const group = _bind$11[_];
+      let _tmp$5;
+      const _p$3 = group.platform;
+      const _p$4 = "";
+      if (!(_p$3 === _p$4)) {
+        _tmp$5 = !_M0MPC15array5Array8containsGsE(platform_names, group.platform);
+      } else {
+        _tmp$5 = false;
+      }
+      if (_tmp$5) {
+        _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(platform_names, group.platform);
+      }
+      _tmp$4 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (platform_names.len > 1) {
+    const _p$3 = "\n注：合计收入为各广告平台归因收入之和，同一订单可能被多个平台重复归因，不等同店铺实际销售额；店铺销售额与 MER 见总览。";
+    out.val = `${out.val}${_p$3}`;
+  }
   const _p$3 = "\n口径：周报按周一至周日（跨月周归入周一所在周），点击率/点击成本/千次展示成本/收入回报均以汇总总量重算，不取日均值平均。";
   out.val = `${out.val}${_p$3}`;
   if (report.skipped_rows > 0) {
@@ -2778,17 +2868,17 @@ function _M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(repor
   if (report.issues.len > 0) {
     const _p$4 = "\n\n待整理行：";
     out.val = `${out.val}${_p$4}`;
-    const _bind$9 = report.issues;
-    const _bind$10 = _bind$9.len;
-    const _bind$11 = _bind$9.buf;
-    let _tmp$4 = 0;
+    const _bind$12 = report.issues;
+    const _bind$13 = _bind$12.len;
+    const _bind$14 = _bind$12.buf;
+    let _tmp$5 = 0;
     while (true) {
-      const _ = _tmp$4;
-      if (_ < _bind$10) {
-        const issue = _bind$11[_];
+      const _ = _tmp$5;
+      if (_ < _bind$13) {
+        const issue = _bind$14[_];
         const _p$5 = `\n- 第 ${_M0MPC13int3Int18to__string_2einner(issue.row, 10)} 行：${_M0FP2161476577143_2dalt16admetric_2dguard15friendly__issue(issue)}`;
         out.val = `${out.val}${_p$5}`;
-        _tmp$4 = _ + 1 | 0;
+        _tmp$5 = _ + 1 | 0;
         continue;
       } else {
         break;
@@ -3095,7 +3185,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard17platform__profile(name) {
           return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "社交投流", "CNY", "看曝光到点击再到转化的漏斗和转化成本；曝光大点击少先查定向与素材首图", "conversion_cost");
         }
         case "小红书聚光": {
-          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "种草投流", "CNY", "看互动、收藏与种草转化：先看笔记有没有被收藏互动，再看互动到转化的比例", "interaction_rate");
+          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "种草投流", "CNY", "看互动率与种草转化：互动量通常已包含收藏，收藏单列展示、不与互动相加，避免重复计算", "interaction_rate");
         }
         case "百度营销": {
           return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "搜索广告", "CNY", "按关键词看点击成本和点击到转化的转化率；贵词无转化先降价或暂停", "keyword_conversion_rate");
@@ -3110,7 +3200,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard17platform__profile(name) {
           return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "电商广告", "CNY", "看投入产出比、交易额与成交笔数；平均点击花费涨了先看交易额跟没跟上", "roas");
         }
         case "Meta": {
-          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "海外信息流", "USD", "看完整漏斗：链接点击→加购→发起结账→购买，哪一环断了先修哪一环", "funnel_purchase_rate");
+          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "海外信息流", "USD", "销售目标先看 Purchase ROAS 与 Cost per Purchase（购买成本）和购买量；加购→结账→购买是事件计数、未必同一批用户，只作辅助诊断", "purchase_roas");
         }
         case "TikTok Ads": {
           break _L$2;
@@ -3134,16 +3224,16 @@ function _M0FP2161476577143_2dalt16admetric_2dguard17platform__profile(name) {
           return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "跨境电商广告", "USD", "看订单数与投入产出比，再看加购到订单的转化", "roas");
         }
         case "Shopify": {
-          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "独立站", "USD", "看订单转化：访问到订单的转化率、订单数和客单价；流量没掉订单掉了先查结账环节", "order_conversion_rate");
+          return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name, "独立站", "USD", "看订单数/会话数（每百次会话订单数，不等同 Shopify 官方店铺转化率）、订单数和客单价；流量没掉订单掉了先查结账环节", "orders_per_session");
         }
         default: {
           return new _M0TP2161476577143_2dalt16admetric_2dguard15PlatformProfile(name === "" ? "通用报表" : name, "通用报表", "", "看点击率、每次点击成本和收入回报", "roas");
         }
       }
     }
-    return _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1277;
+    return _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1343;
   }
-  return _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1276;
+  return _M0FP2161476577143_2dalt16admetric_2dguard17platform__profileN6recordS1342;
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard11daily__cost(row) {
   const deals = row.orders > 0 ? row.orders : row.conversions;
@@ -3184,7 +3274,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard11daily__cost(row) {
             break _L$2;
           }
           case "小红书聚光": {
-            return { _0: "互动成本", _1: row.interactions + row.favorites };
+            return { _0: "互动成本", _1: row.interactions > 0 ? row.interactions : row.favorites };
           }
           case "Meta": {
             return { _0: "购买成本", _1: conv };
@@ -3239,7 +3329,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13daily__totals(mine) {
             }
             const d = out.buf[_bind$4];
             const _bind$5 = i;
-            const _bind$6 = new _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(d.date, d.ordinal, d.group, d.platform, d.currency, d.category, d.impressions + row.impressions, d.clicks + row.clicks, d.spend + row.spend, d.revenue + row.revenue, d.has_revenue || row.has_revenue, d.conversions + row.conversions, d.has_conversions || row.has_conversions, d.orders + row.orders, d.has_orders || row.has_orders, d.add_to_cart + row.add_to_cart, d.favorites + row.favorites, d.interactions + row.interactions, d.video_views + row.video_views, d.video_3s + row.video_3s, d.video_complete + row.video_complete, d.checkouts + row.checkouts);
+            const _bind$6 = new _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(d.date, d.ordinal, d.group, d.platform, d.currency, d.category, d.impressions + row.impressions, d.clicks + row.clicks, d.spend + row.spend, d.revenue + row.revenue, d.has_revenue || row.has_revenue, d.conversions + row.conversions, d.has_conversions || row.has_conversions, d.orders + row.orders, d.has_orders || row.has_orders, d.add_to_cart + row.add_to_cart, d.favorites + row.favorites, d.interactions + row.interactions, d.video_views + row.video_views, d.video_3s + row.video_3s, d.video_complete + row.video_complete, d.checkouts + row.checkouts, d.video_2s + row.video_2s, d.video_6s + row.video_6s);
             if (_bind$5 < 0 || _bind$5 >= out.len) {
               $panic();
             }
@@ -3444,7 +3534,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard18spend__check__hint(platform
     }
   }
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard13build__alerts(rows) {
+function _M0FP2161476577143_2dalt16admetric_2dguard13build__alerts(rows, target_cpa, target_roas) {
   const alerts = new _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard5AlertE([], 0);
   if (rows.len === 0) {
     return alerts;
@@ -3632,8 +3722,20 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13build__alerts(rows) {
           }
           const last = no_return_days.buf[_bind$9];
           const span = run_end === run_start ? first.date : `${first.date} 至 ${last.date} 连续 ${_M0MPC13int3Int18to__string_2einner((run_end - run_start | 0) + 1 | 0, 10)} 天`;
-          if (((run_end - run_start | 0) + 1 | 0) >= 2 || run_spend >= avg_daily_spend * 2) {
-            _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(alerts, new _M0TP2161476577143_2dalt16admetric_2dguard5Alert("spend_no_return", name, platform, currency, first.date, `${_M0FP2161476577143_2dalt16admetric_2dguard18no__return__phrase(platform)}：${name} ${span} 共花费 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(run_spend, 2)}（本平台平均每天每组花费 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(avg_daily_spend, 2)}）；已考虑单日归因延迟，建议核对承接页与归因窗口后再决定观察、降预算或暂停`));
+          const target_hit = target_cpa > 0 && run_spend >= target_cpa;
+          if (target_hit || target_cpa <= 0 && (((run_end - run_start | 0) + 1 | 0) >= 2 || run_spend >= avg_daily_spend * 2)) {
+            const _tmp$3 = first.date;
+            const _tmp$4 = _M0FP2161476577143_2dalt16admetric_2dguard18no__return__phrase(platform);
+            const _tmp$5 = _M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(run_spend, 2);
+            let _tmp$6;
+            if (target_cpa > 0) {
+              const multiple = run_spend / target_cpa;
+              const level = multiple >= 3 ? "🔴 紧急" : multiple >= 2 ? "🟠 警告" : "🟡 观察";
+              _tmp$6 = `，已消耗目标CPA（${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(target_cpa, 2)}）的 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(multiple, 1)} 倍 ${level}`;
+            } else {
+              _tmp$6 = `（未设置目标CPA，按历史基线判断：本平台平均每天每组花费 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(avg_daily_spend, 2)}）`;
+            }
+            _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(alerts, new _M0TP2161476577143_2dalt16admetric_2dguard5Alert("spend_no_return", name, platform, currency, _tmp$3, `${_tmp$4}：${name} ${span} 共花费 ${_tmp$5}${_tmp$6}${target_roas > 0 ? `；目标ROAS ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(target_roas, 2)}，当前无回报` : ""}；近期转化可能尚未完整回传，建议核对承接页与归因窗口后再决定观察、降预算或暂停`));
           }
           run_start = run_end + 1 | 0;
           continue;
@@ -3723,42 +3825,38 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13focus__metric(entry) {
       return { _0: "直播观看转化率", _1: _p$3 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$3) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
     }
     case "interaction_rate": {
-      const _p$4 = entry.interactions + entry.favorites;
+      const _p$4 = entry.interactions > 0 ? entry.interactions : entry.favorites;
       const _p$5 = entry.impressions;
-      return { _0: "互动收藏率", _1: _p$5 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$4 / _p$5) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
+      return { _0: "互动率（收藏单列）", _1: _p$5 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$4 / _p$5) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
     }
     case "keyword_conversion_rate": {
       const _p$6 = entry.clicks;
       return { _0: "关键词转化率", _1: _p$6 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$6) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
     }
-    case "funnel_purchase_rate": {
-      if (entry.add_to_cart > 0) {
-        const _p$7 = entry.add_to_cart;
-        return { _0: "加购到购买率", _1: _p$7 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$7) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
-      } else {
-        const _p$7 = entry.checkouts;
-        return { _0: "结账到购买率", _1: _p$7 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$7) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
-      }
+    case "purchase_roas": {
+      const _p$7 = entry.revenue;
+      const _p$8 = entry.spend;
+      return { _0: "Purchase ROAS", _1: _p$8 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$7 / _p$8) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: false };
     }
     case "video_conversion_rate": {
-      const _p$7 = entry.video_views;
-      return { _0: "播放转化率", _1: _p$7 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$7) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
+      const _p$9 = entry.video_views;
+      return { _0: "播放转化率", _1: _p$9 > 0 ? new _M0DTPC16option6OptionGdE4Some(conv / _p$9) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
     }
     case "acos": {
-      const _p$8 = entry.spend;
-      const _p$9 = entry.revenue;
-      return { _0: "广告销售占比ACOS", _1: _p$9 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$8 / _p$9) : _M0DTPC16option6OptionGdE4None__, _2: false, _3: true };
+      const _p$10 = entry.spend;
+      const _p$11 = entry.revenue;
+      return { _0: "广告销售占比ACOS", _1: _p$11 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$10 / _p$11) : _M0DTPC16option6OptionGdE4None__, _2: false, _3: true };
     }
-    case "order_conversion_rate": {
-      const _p$10 = entry.orders;
-      const _p$11 = entry.impressions;
-      return { _0: "订单转化率", _1: _p$11 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$10 / _p$11) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
+    case "orders_per_session": {
+      const _p$12 = entry.orders;
+      const _p$13 = entry.impressions;
+      return { _0: "订单数/会话数", _1: _p$13 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$12 / _p$13) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: true };
     }
     default: {
       const _tmp = entry.platform === "淘宝万相台" || (entry.platform === "京东京准通" || entry.platform === "拼多多") ? "投入产出比" : "收入回报";
-      const _p$12 = entry.revenue;
-      const _p$13 = entry.spend;
-      return { _0: _tmp, _1: _p$13 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$12 / _p$13) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: false };
+      const _p$14 = entry.revenue;
+      const _p$15 = entry.spend;
+      return { _0: _tmp, _1: _p$15 > 0 ? new _M0DTPC16option6OptionGdE4Some(_p$14 / _p$15) : _M0DTPC16option6OptionGdE4None__, _2: true, _3: false };
     }
   }
 }
@@ -3818,9 +3916,48 @@ function _M0FP2161476577143_2dalt16admetric_2dguard11focus__text(entry) {
   const _label = _bind._0;
   const _value = _bind._1;
   const _is_percent = _bind._3;
-  return `${_label} ${_is_percent ? _M0FP2161476577143_2dalt16admetric_2dguard13percent__text(_value) : _M0FP2161476577143_2dalt16admetric_2dguard11fixed__text(_value)}`;
+  const main = `${_label} ${_is_percent ? _M0FP2161476577143_2dalt16admetric_2dguard13percent__text(_value) : _M0FP2161476577143_2dalt16admetric_2dguard11fixed__text(_value)}`;
+  const conv = entry.conversions > 0 ? entry.conversions : entry.orders;
+  _L: {
+    const _bind$2 = entry.platform;
+    switch (_bind$2) {
+      case "Meta": {
+        let text = main;
+        if (conv > 0) {
+          text = `${text} · Cost per Purchase ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(entry.spend / conv, 2)}`;
+        }
+        if (entry.add_to_cart > 0) {
+          text = `${text} · 加购到购买率(辅助,事件计数) ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(conv / entry.add_to_cart))}`;
+        }
+        return text;
+      }
+      case "TikTok Ads": {
+        break _L;
+      }
+      case "TikTok": {
+        break _L;
+      }
+      case "小红书聚光": {
+        return `${main} · 收藏 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(entry.favorites)}（不与互动相加）`;
+      }
+      default: {
+        return main;
+      }
+    }
+  }
+  let text = main;
+  if (entry.video_views > 0 && entry.video_6s > 0) {
+    text = `${text} · 6秒播放率 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(entry.video_6s / entry.video_views))}`;
+  }
+  if (entry.video_views > 0 && entry.video_2s > 0) {
+    text = `${text} · 2秒播放率 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(entry.video_2s / entry.video_views))}`;
+  }
+  if (entry.video_views > 0 && entry.video_complete > 0) {
+    text = `${text} · 完播率 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(entry.video_complete / entry.video_views))}`;
+  }
+  return text;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(platform, mine, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, checkouts, has_revenue, has_conversions, has_orders, ctr_early, ctr_late) {
+function _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(platform, mine, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, checkouts, has_revenue, has_conversions, has_orders, ctr_early, ctr_late, target_cpa, target_roas) {
   const flags = new _M0TPB5ArrayGsE([], 0);
   const data_insufficient = impressions < 1000 || clicks < 20;
   if (data_insufficient) {
@@ -3858,17 +3995,98 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(platform, m
         }
       }
     }
-    const _bind = _M0FP2161476577143_2dalt16admetric_2dguard13ratio__halves(mine, (r) => r.video_3s, (r) => r.video_views, 1000, 50);
-    const _hook_early = _bind._0;
-    const _hook_late = _bind._1;
-    if (_hook_early.$tag === 1) {
-      const _Some = _hook_early;
-      const _early = _Some._0;
-      if (_hook_late.$tag === 1) {
-        const _Some$2 = _hook_late;
-        const _late = _Some$2._0;
-        if (_early > 0 && _late <= _early * 0.7) {
-          _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `开头衰退：3秒播放率从 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(_early))} 掉到 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(_late))}，建议先换素材开头再观察`);
+    const is_tiktok = platform === "TikTok Ads" || platform === "TikTok";
+    let has_6s;
+    let _p;
+    _L: {
+      _L$2: {
+        const _p$2 = mine.len;
+        const _p$3 = mine.buf;
+        let _tmp = 0;
+        while (true) {
+          const _p$4 = _tmp;
+          if (_p$4 < _p$2) {
+            const _p$5 = _p$3[_p$4];
+            if (_p$5.video_6s > 0) {
+              _p = true;
+              break _L$2;
+            }
+            _tmp = _p$4 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        has_6s = false;
+        break _L;
+      }
+      has_6s = _p;
+    }
+    let has_2s;
+    let _p$2;
+    _L$2: {
+      _L$3: {
+        const _p$3 = mine.len;
+        const _p$4 = mine.buf;
+        let _tmp = 0;
+        while (true) {
+          const _p$5 = _tmp;
+          if (_p$5 < _p$3) {
+            const _p$6 = _p$4[_p$5];
+            if (_p$6.video_2s > 0) {
+              _p$2 = true;
+              break _L$3;
+            }
+            _tmp = _p$5 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        has_2s = false;
+        break _L$2;
+      }
+      has_2s = _p$2;
+    }
+    let hook_label;
+    let hook_num;
+    _L$3: {
+      if (is_tiktok) {
+        if (has_6s) {
+          hook_label = "6秒播放率";
+          hook_num = (r) => r.video_6s;
+          break _L$3;
+        } else {
+          if (has_2s) {
+            hook_label = "2秒播放率";
+            hook_num = (r) => r.video_2s;
+            break _L$3;
+          } else {
+            hook_label = "";
+            hook_num = (r) => 0;
+            break _L$3;
+          }
+        }
+      } else {
+        hook_label = "3秒播放率";
+        hook_num = (r) => r.video_3s;
+        break _L$3;
+      }
+    }
+    const _p$3 = "";
+    if (!(hook_label === _p$3)) {
+      const _bind = _M0FP2161476577143_2dalt16admetric_2dguard13ratio__halves(mine, hook_num, (r) => r.video_views, 1000, 50);
+      const _hook_early = _bind._0;
+      const _hook_late = _bind._1;
+      if (_hook_early.$tag === 1) {
+        const _Some = _hook_early;
+        const _early = _Some._0;
+        if (_hook_late.$tag === 1) {
+          const _Some$2 = _hook_late;
+          const _late = _Some$2._0;
+          if (_early > 0 && _late <= _early * 0.7) {
+            _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `开头衰退：${hook_label}从 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(_early))} 掉到 ${_M0FP2161476577143_2dalt16admetric_2dguard13percent__text(new _M0DTPC16option6OptionGdE4Some(_late))}，建议先换素材开头再观察`);
+          }
         }
       }
     }
@@ -3926,10 +4144,10 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(platform, m
             }
             case "Meta": {
               if (add_to_cart > 0 && checkouts === 0) {
-                _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `漏斗断在结账：加购 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(add_to_cart)}，发起结账为 0`);
+                _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `事件漏斗提示（事件计数，未必同一批用户）：加购事件 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(add_to_cart)}，发起结账事件为 0，先核对结账事件回传与承接`);
               }
               if (checkouts > 0 && deals === 0) {
-                _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `漏斗断在购买：发起结账 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(checkouts)}，购买为 0，先查支付与运费`);
+                _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `事件漏斗提示（事件计数，未必同一批用户）：发起结账事件 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(checkouts)}，购买事件为 0，先查支付、运费与购买事件回传`);
               }
               if (spend > 0 && (has_revenue && revenue === 0)) {
                 _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `花钱无收入：已花费 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(spend, 2)}，购买收入为 0`);
@@ -3975,6 +4193,19 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(platform, m
       _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `加购收藏没转成交：加购 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(add_to_cart)}、收藏 ${_M0FP2161476577143_2dalt16admetric_2dguard14format__number(favorites)}，成交仍为 0，先查价格与详情页`);
     }
   }
+  const target_conv = conversions > 0 ? conversions : orders;
+  if (target_cpa > 0 && (target_conv >= 10 && spend > 0)) {
+    const cpa = spend / target_conv;
+    if (cpa > target_cpa * 1.5) {
+      _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `高于目标CPA：实际 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(cpa, 2)}，是目标 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(target_cpa, 2)} 的 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(cpa / target_cpa, 1)} 倍`);
+    }
+  }
+  if (target_roas > 0 && (spend > 0 && has_revenue)) {
+    const roas = revenue / spend;
+    if (roas < target_roas) {
+      _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(flags, `低于目标ROAS：实际 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(roas, 2)}，目标 ${_M0FP2161476577143_2dalt16admetric_2dguard13format__fixed(target_roas, 2)}`);
+    }
+  }
   return flags;
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(entries, entry, pick, higher_better) {
@@ -4015,7 +4246,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(entries, entry, pic
   }
   return rank;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
+function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows, target_cpa, target_roas) {
   const entries = new _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard9RankEntryE([], 0);
   const _bind = _M0FP2161476577143_2dalt16admetric_2dguard12group__names(rows);
   const _bind$2 = _bind.len;
@@ -4039,6 +4270,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
       let video_3s = 0;
       let video_complete = 0;
       let checkouts = 0;
+      let video_2s = 0;
+      let video_6s = 0;
       let has_revenue = false;
       let has_conversions = false;
       let has_orders = false;
@@ -4062,6 +4295,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
           video_3s = video_3s + row.video_3s;
           video_complete = video_complete + row.video_complete;
           checkouts = checkouts + row.checkouts;
+          video_2s = video_2s + row.video_2s;
+          video_6s = video_6s + row.video_6s;
           has_revenue = has_revenue || row.has_revenue;
           has_conversions = has_conversions || row.has_conversions;
           has_orders = has_orders || row.has_orders;
@@ -4078,7 +4313,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
       const _bind$6 = _M0FP2161476577143_2dalt16admetric_2dguard11ctr__halves(mine);
       const _ctr_early = _bind$6._0;
       const _ctr_late = _bind$6._1;
-      const entry = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(name, first.platform, first.currency, first.category, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, video_3s, video_complete, checkouts, has_revenue, has_conversions, has_orders, 0, 0, 0, _ctr_early, _ctr_late, _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(first.platform, mine, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, checkouts, has_revenue, has_conversions, has_orders, _ctr_early, _ctr_late));
+      const entry = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(name, first.platform, first.currency, first.category, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, video_3s, video_complete, checkouts, video_2s, video_6s, has_revenue, has_conversions, has_orders, 0, 0, 0, _ctr_early, _ctr_late, _M0FP2161476577143_2dalt16admetric_2dguard15platform__flags(first.platform, mine, impressions, clicks, spend, revenue, conversions, orders, add_to_cart, favorites, interactions, video_views, checkouts, has_revenue, has_conversions, has_orders, _ctr_early, _ctr_late, target_cpa, target_roas));
       _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(entries, entry);
       _tmp = _ + 1 | 0;
       continue;
@@ -4194,7 +4429,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
           }
         }
       }
-      const _p$10 = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(_p$5.group, _p$5.platform, _p$5.currency, _p$5.category, _p$5.impressions, _p$5.clicks, _p$5.spend, _p$5.revenue, _p$5.conversions, _p$5.orders, _p$5.add_to_cart, _p$5.favorites, _p$5.interactions, _p$5.video_views, _p$5.video_3s, _p$5.video_complete, _p$5.checkouts, _p$5.has_revenue, _p$5.has_conversions, _p$5.has_orders, _p$5.rank_ctr, _p$5.rank_cpc, _p$5.rank_roas, _p$5.ctr_early, _p$5.ctr_late, _p$9);
+      const _p$10 = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(_p$5.group, _p$5.platform, _p$5.currency, _p$5.category, _p$5.impressions, _p$5.clicks, _p$5.spend, _p$5.revenue, _p$5.conversions, _p$5.orders, _p$5.add_to_cart, _p$5.favorites, _p$5.interactions, _p$5.video_views, _p$5.video_3s, _p$5.video_complete, _p$5.checkouts, _p$5.video_2s, _p$5.video_6s, _p$5.has_revenue, _p$5.has_conversions, _p$5.has_orders, _p$5.rank_ctr, _p$5.rank_cpc, _p$5.rank_roas, _p$5.ctr_early, _p$5.ctr_late, _p$9);
       _p.buf[_p$4] = _p$10;
       _tmp$3 = _p$4 + 1 | 0;
       continue;
@@ -4211,7 +4446,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
     const _p$7 = _tmp$4;
     if (_p$7 < _p$5) {
       const _p$8 = _p$6[_p$7];
-      const _p$9 = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(_p$8.group, _p$8.platform, _p$8.currency, _p$8.category, _p$8.impressions, _p$8.clicks, _p$8.spend, _p$8.revenue, _p$8.conversions, _p$8.orders, _p$8.add_to_cart, _p$8.favorites, _p$8.interactions, _p$8.video_views, _p$8.video_3s, _p$8.video_complete, _p$8.checkouts, _p$8.has_revenue, _p$8.has_conversions, _p$8.has_orders, _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.ctr, true), _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.cpc, false), _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.roas, true), _p$8.ctr_early, _p$8.ctr_late, _p$8.flags);
+      const _p$9 = new _M0TP2161476577143_2dalt16admetric_2dguard9RankEntry(_p$8.group, _p$8.platform, _p$8.currency, _p$8.category, _p$8.impressions, _p$8.clicks, _p$8.spend, _p$8.revenue, _p$8.conversions, _p$8.orders, _p$8.add_to_cart, _p$8.favorites, _p$8.interactions, _p$8.video_views, _p$8.video_3s, _p$8.video_complete, _p$8.checkouts, _p$8.video_2s, _p$8.video_6s, _p$8.has_revenue, _p$8.has_conversions, _p$8.has_orders, _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.ctr, true), _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.cpc, false), _M0FP2161476577143_2dalt16admetric_2dguard8rank__of(with_peer, _p$8, (_p$10) => _p$10.roas, true), _p$8.ctr_early, _p$8.ctr_late, _p$8.flags);
       _p$4.buf[_p$7] = _p$9;
       _tmp$4 = _p$7 + 1 | 0;
       continue;
@@ -4275,10 +4510,10 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(rows) {
   }
   return ranked;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, name) {
+function _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, name) {
   return _M0MPC15array5Array8containsGsE(keys, _M0FP2161476577143_2dalt16admetric_2dguard11header__key(name));
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, names) {
+function _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, names) {
   const _p = names.len;
   const _p$2 = names.buf;
   let _tmp = 0;
@@ -4323,7 +4558,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard16detect__platform(input) {
     }
   }
   const keys = _p$2;
-  return _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["total sales", "online store sessions", "average order value"], 3)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["sessions", "online store sessions", "orders", "total sales"], 4)) ? "Shopify" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["total advertising cost of sales", "acos", "7 day total sales", "7 day total orders"], 4)) ? "Amazon Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "gmv") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["expense", "ad name", "product ads", "orders"], 4)) ? "Shopee Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["lazada", "sponsored discovery", "sponsored campaign"], 3)) ? "Lazada Sponsored" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["amount spent", "link clicks", "ad set name", "reporting starts"], 4)) ? "Meta" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["支付roi", "成交roi", "直播间名称", "千川"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "商品点击次数") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["成交订单数", "成交金额"], 2)) ? "巨量千川" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["封面点击量", "封面曝光量", "磁力", "快手"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["直播观看人数", "直播间观看人数"], 2)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "曝光量") ? "磁力引擎" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["千次曝光价格", "腾讯广告", "朋友圈"], 3)) ? "腾讯广告" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["私信开口数", "笔记点击量", "聚光", "小红书"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "互动量") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "展现量") ? "小红书聚光" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["收藏宝贝数", "宝贝名称", "万相台"], 3)) ? "淘宝万相台" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["成交订单量", "投产比", "京准通"], 3)) ? "京东京准通" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["拼多多", "多多搜索"], 2)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "平均点击花费") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "交易额") ? "拼多多" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["百度", "推广单元"], 2)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["关键词", "搜索词"], 2)) && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "展现量") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "消费")) ? "百度营销" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["展示数", "点击数", "巨量引擎"], 3)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["3秒播放量", "3s播放量"], 2)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["转化数", "消耗"], 2)) ? "巨量引擎" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["video views", "cost per result", "6-second video views"], 3)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["cost", "campaign name"], 2)) ? "TikTok Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "广告计划名称") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "消耗金额") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "展示次数") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "点击次数"))) ? "TikTok" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "cost") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1588(keys, new _M0TPB5ArrayGsE(["impr", "ad group", "conv value", "conversions value", "keyword", "search term"], 6)) ? "Google" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "曝光量") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "平均点击价格") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1587(keys, "转化量")) ? "腾讯广告" : "";
+  return _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["total sales", "online store sessions", "average order value"], 3)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["sessions", "online store sessions", "orders", "total sales"], 4)) ? "Shopify" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["total advertising cost of sales", "acos", "7 day total sales", "7 day total orders"], 4)) ? "Amazon Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "gmv") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["expense", "ad name", "product ads", "orders"], 4)) ? "Shopee Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["lazada", "sponsored discovery", "sponsored campaign"], 3)) ? "Lazada Sponsored" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["amount spent", "link clicks", "ad set name", "reporting starts"], 4)) ? "Meta" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["支付roi", "成交roi", "直播间名称", "千川"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "商品点击次数") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["成交订单数", "成交金额"], 2)) ? "巨量千川" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["封面点击量", "封面曝光量", "磁力", "快手"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["直播观看人数", "直播间观看人数"], 2)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "曝光量") ? "磁力引擎" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["千次曝光价格", "腾讯广告", "朋友圈"], 3)) ? "腾讯广告" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["私信开口数", "笔记点击量", "聚光", "小红书"], 4)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "互动量") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "展现量") ? "小红书聚光" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["收藏宝贝数", "宝贝名称", "万相台"], 3)) ? "淘宝万相台" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["成交订单量", "投产比", "京准通"], 3)) ? "京东京准通" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["拼多多", "多多搜索"], 2)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "平均点击花费") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "交易额") ? "拼多多" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["百度", "推广单元"], 2)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["关键词", "搜索词"], 2)) && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "展现量") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "消费")) ? "百度营销" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["展示数", "点击数", "巨量引擎"], 3)) || _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["3秒播放量", "3s播放量"], 2)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["转化数", "消耗"], 2)) ? "巨量引擎" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["video views", "cost per result", "6-second video views"], 3)) && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["cost", "campaign name"], 2)) ? "TikTok Ads" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "广告计划名称") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "消耗金额") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "展示次数") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "点击次数"))) ? "TikTok" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "cost") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN8has__anyS1685(keys, new _M0TPB5ArrayGsE(["impr", "ad group", "conv value", "conversions value", "keyword", "search term"], 6)) ? "Google" : _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "曝光量") && (_M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "平均点击价格") && _M0FP2161476577143_2dalt16admetric_2dguard16detect__platformN3hasS1684(keys, "转化量")) ? "腾讯广告" : "";
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard11csv__escape(s) {
   const _p = _M0MPC16string6String9to__array(s);
@@ -4412,10 +4647,10 @@ function _M0FP2161476577143_2dalt16admetric_2dguard16detect__currency(input, pla
     }
     const joined = _M0FP2161476577143_2dalt16admetric_2dguard10join__text(rows.buf[0], " ");
     const key = _M0FP2161476577143_2dalt16admetric_2dguard11header__key(joined);
-    if (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1617) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1618) || _M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1619))) {
+    if (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1714) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1715) || _M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1716))) {
       return "USD";
     }
-    if (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1620) || (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1621) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1622) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1623) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1624) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1625) || _M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1626))))))) {
+    if (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1717) || (_M0MPC16string6String8contains(key, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1718) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1719) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1720) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1721) || (_M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1722) || _M0MPC16string6String8contains(joined, _M0FP2161476577143_2dalt16admetric_2dguard16detect__currencyN6recordS1723))))))) {
       return "CNY";
     }
   }
@@ -4445,14 +4680,14 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14join__csv__row(fields) {
   }
   return out.val;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1640(months, s) {
+function _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1737(months, s) {
   const key = _M0FP2161476577143_2dalt16admetric_2dguard11header__key(s);
   let i = 0;
   while (true) {
     if (i < months.len) {
       let _tmp;
       if (key.length >= 3) {
-        const _tmp$2 = _M0MPC16string6String17substring_2einner(key, 0, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6constrS1651);
+        const _tmp$2 = _M0MPC16string6String17substring_2einner(key, 0, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6constrS1748);
         const _bind = i;
         if (_bind < 0 || _bind >= months.len) {
           $panic();
@@ -4479,8 +4714,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15normalize__date(text) {
     $panic();
   }
   const first_token = _bind.buf[0];
-  const no_time = _M0MPC16string6String8contains(first_token, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1641) || _M0MPC16string6String8contains(first_token, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1642) ? first_token : raw;
-  const t = _M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(no_time, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1643, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1644), _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1645, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1646), _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1647, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1648);
+  const no_time = _M0MPC16string6String8contains(first_token, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1738) || _M0MPC16string6String8contains(first_token, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1739) ? first_token : raw;
+  const t = _M0MPC16string6String7replace(_M0MPC16string6String7replace(_M0MPC16string6String7replace(no_time, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1740, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1741), _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1742, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1743), _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1744, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1745);
   const dash = _M0FP2161476577143_2dalt16admetric_2dguard11split__char(t, 45);
   if (dash.len === 3) {
     if (0 >= dash.len) {
@@ -4547,7 +4782,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15normalize__date(text) {
       }
     }
   }
-  const cleaned = _M0MPC16string6String7replace(t, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1649, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1650);
+  const cleaned = _M0MPC16string6String7replace(t, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1746, _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN6recordS1747);
   const _p = _M0FP2161476577143_2dalt16admetric_2dguard11split__char(cleaned, 32);
   const _p$2 = new _M0TPB5ArrayGsE([], 0);
   const _p$3 = _p.len;
@@ -4574,11 +4809,11 @@ function _M0FP2161476577143_2dalt16admetric_2dguard15normalize__date(text) {
     if (0 >= parts.len) {
       $panic();
     }
-    const m0 = _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1640(months, parts.buf[0]);
+    const m0 = _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1737(months, parts.buf[0]);
     if (1 >= parts.len) {
       $panic();
     }
-    const m1 = _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1640(months, parts.buf[1]);
+    const m1 = _M0FP2161476577143_2dalt16admetric_2dguard15normalize__dateN9month__ofS1737(months, parts.buf[1]);
     if (m0 > 0) {
       if (1 >= parts.len) {
         $panic();
@@ -4644,7 +4879,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard18normalize__csv__as(input, p
   const orders_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "orders");
   const revenue_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "revenue");
   const conversions_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "conversions");
-  const extra_fields = new _M0TPB5ArrayGsE(["add_to_cart", "favorites", "interactions", "video_views", "video_3s", "video_complete", "checkouts"], 7);
+  const extra_fields = new _M0TPB5ArrayGsE(["add_to_cart", "favorites", "interactions", "video_views", "video_3s", "video_complete", "checkouts", "video_2s", "video_6s"], 9);
   const _p = _M0MPC15array5Array20unsafe__make__uninitGiE(extra_fields.len);
   const _p$2 = extra_fields.len;
   const _p$3 = extra_fields.buf;
@@ -4776,7 +5011,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard18normalize__csv__as(input, p
     has_metrics = _p$17;
   }
   const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _p$18 = "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts";
+  const _p$18 = "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts,video_2s,video_6s";
   out.val = `${out.val}${_p$18}`;
   if (has_metrics) {
     const _p$19 = ",ctr,cpc,cpm,roas";
@@ -4925,7 +5160,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard14platform__keys(rows) {
   }
   return keys;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, col) {
+function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, col) {
   if (col < 0 || _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, col) === "") {
     return 0;
   } else {
@@ -4963,6 +5198,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(canonical) {
   const video_3s_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "video_3s");
   const complete_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "video_complete");
   const checkouts_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "checkouts");
+  const video_2s_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "video_2s");
+  const video_6s_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "video_6s");
   const platform_col = _M0FP2161476577143_2dalt16admetric_2dguard10exact__col(headers, "platform");
   const currency_col = _M0FP2161476577143_2dalt16admetric_2dguard10exact__col(headers, "currency");
   const category_col = _M0FP2161476577143_2dalt16admetric_2dguard10exact__col(headers, "category");
@@ -4982,8 +5219,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(canonical) {
       const revenue_text = _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, revenue_col);
       const conversions_text = _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, conversions_col);
       const orders_text = _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, orders_col);
-      const revenue = revenue_text === "" ? _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1761 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, revenue_col);
-      const conversions = conversions_text === "" ? _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1762 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, conversions_col);
+      const revenue = revenue_text === "" ? _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1858 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, revenue_col);
+      const conversions = conversions_text === "" ? _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN6constrS1859 : _M0FP2161476577143_2dalt16admetric_2dguard14usable__number(row, conversions_col);
       const _bind$2 = _M0FP2161476577143_2dalt16admetric_2dguard11parse__date(date_text);
       if (_bind$2 === undefined) {
       } else {
@@ -5031,7 +5268,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(canonical) {
                       _tmp$6 = false;
                     }
                     const _tmp$7 = _tmp$6;
-                    const _tmp$8 = _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, orders_col);
+                    const _tmp$8 = _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, orders_col);
                     let _tmp$9;
                     if (orders_col >= 0) {
                       const _p$2 = "";
@@ -5039,7 +5276,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(canonical) {
                     } else {
                       _tmp$9 = false;
                     }
-                    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(out, new _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(date_text, _ordinal, group, platform, _tmp$2, _tmp$3, _imp, _clk, _sp, _rev, _tmp$5, _conv, _tmp$7, _tmp$8, _tmp$9, _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, cart_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, favorites_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, interactions_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, views_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, video_3s_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, complete_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1760(row, checkouts_col)));
+                    _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(out, new _M0TP2161476577143_2dalt16admetric_2dguard6DayRow(date_text, _ordinal, group, platform, _tmp$2, _tmp$3, _imp, _clk, _sp, _rev, _tmp$5, _conv, _tmp$7, _tmp$8, _tmp$9, _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, cart_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, favorites_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, interactions_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, views_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, video_3s_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, complete_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, checkouts_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, video_2s_col), _M0FP2161476577143_2dalt16admetric_2dguard12usable__rowsN8optionalS1857(row, video_6s_col)));
                   }
                 }
               }
@@ -5055,7 +5292,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(canonical) {
   }
   return out;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard13insights__csv(input) {
+function _M0FP2161476577143_2dalt16admetric_2dguard28insights__csv__with__targets(input, target_cpa, target_roas) {
   const rows = _M0FP2161476577143_2dalt16admetric_2dguard12usable__rows(_M0FP2161476577143_2dalt16admetric_2dguard14normalize__csv(input));
   const platforms = new _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard16PlatformInsightsE([], 0);
   const ranking = new _M0TPB5ArrayGRP2161476577143_2dalt16admetric_2dguard9RankEntryE([], 0);
@@ -5092,8 +5329,8 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13insights__csv(input) {
       }
       const first = mine.buf[0];
       const profile = _M0FP2161476577143_2dalt16admetric_2dguard17platform__profile(first.platform);
-      const block_ranking = _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(mine);
-      const block_alerts = _M0FP2161476577143_2dalt16admetric_2dguard13build__alerts(mine);
+      const block_ranking = _M0FP2161476577143_2dalt16admetric_2dguard14build__ranking(mine, target_cpa, target_roas);
+      const block_alerts = _M0FP2161476577143_2dalt16admetric_2dguard13build__alerts(mine, target_cpa, target_roas);
       _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(platforms, new _M0TP2161476577143_2dalt16admetric_2dguard16PlatformInsights(first.platform, first.currency, profile.category, profile.focus, profile.primary_metric, block_ranking, block_alerts));
       const _bind$4 = block_ranking.len;
       const _bind$5 = block_ranking.buf;
@@ -5398,52 +5635,60 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13ranking__json(ranking) {
       out.val = `${out.val}${_p$34}`;
       const _p$35 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(entry.checkouts);
       out.val = `${out.val}${_p$35}`;
-      const _p$36 = ",\"ctr\":";
+      const _p$36 = ",\"video_2s\":";
       out.val = `${out.val}${_p$36}`;
-      const _p$37 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.ctr);
+      const _p$37 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(entry.video_2s);
       out.val = `${out.val}${_p$37}`;
-      const _p$38 = ",\"cpc\":";
+      const _p$38 = ",\"video_6s\":";
       out.val = `${out.val}${_p$38}`;
-      const _p$39 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.cpc);
+      const _p$39 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(entry.video_6s);
       out.val = `${out.val}${_p$39}`;
-      const _p$40 = ",\"roas\":";
+      const _p$40 = ",\"ctr\":";
       out.val = `${out.val}${_p$40}`;
-      const _p$41 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.roas);
+      const _p$41 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.ctr);
       out.val = `${out.val}${_p$41}`;
-      const _p$42 = ",\"focus_label\":";
+      const _p$42 = ",\"cpc\":";
       out.val = `${out.val}${_p$42}`;
-      const _p$43 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_focus_label);
+      const _p$43 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.cpc);
       out.val = `${out.val}${_p$43}`;
-      const _p$44 = ",\"focus_value\":";
+      const _p$44 = ",\"roas\":";
       out.val = `${out.val}${_p$44}`;
-      const _p$45 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(_focus_value);
+      const _p$45 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(metrics.roas);
       out.val = `${out.val}${_p$45}`;
-      const _p$46 = ",\"focus_is_percent\":";
+      const _p$46 = ",\"focus_label\":";
       out.val = `${out.val}${_p$46}`;
-      const _p$47 = _focus_is_percent ? "true" : "false";
+      const _p$47 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_focus_label);
       out.val = `${out.val}${_p$47}`;
-      const _p$48 = ",\"rank_ctr\":";
+      const _p$48 = ",\"focus_value\":";
       out.val = `${out.val}${_p$48}`;
-      const _p$49 = _M0MPC13int3Int18to__string_2einner(entry.rank_ctr, 10);
+      const _p$49 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(_focus_value);
       out.val = `${out.val}${_p$49}`;
-      const _p$50 = ",\"rank_cpc\":";
+      const _p$50 = ",\"focus_is_percent\":";
       out.val = `${out.val}${_p$50}`;
-      const _p$51 = _M0MPC13int3Int18to__string_2einner(entry.rank_cpc, 10);
+      const _p$51 = _focus_is_percent ? "true" : "false";
       out.val = `${out.val}${_p$51}`;
-      const _p$52 = ",\"rank_roas\":";
+      const _p$52 = ",\"rank_ctr\":";
       out.val = `${out.val}${_p$52}`;
-      const _p$53 = _M0MPC13int3Int18to__string_2einner(entry.rank_roas, 10);
+      const _p$53 = _M0MPC13int3Int18to__string_2einner(entry.rank_ctr, 10);
       out.val = `${out.val}${_p$53}`;
-      const _p$54 = ",\"ctr_early\":";
+      const _p$54 = ",\"rank_cpc\":";
       out.val = `${out.val}${_p$54}`;
-      const _p$55 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(entry.ctr_early);
+      const _p$55 = _M0MPC13int3Int18to__string_2einner(entry.rank_cpc, 10);
       out.val = `${out.val}${_p$55}`;
-      const _p$56 = ",\"ctr_late\":";
+      const _p$56 = ",\"rank_roas\":";
       out.val = `${out.val}${_p$56}`;
-      const _p$57 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(entry.ctr_late);
+      const _p$57 = _M0MPC13int3Int18to__string_2einner(entry.rank_roas, 10);
       out.val = `${out.val}${_p$57}`;
-      const _p$58 = ",\"flags\":[";
+      const _p$58 = ",\"ctr_early\":";
       out.val = `${out.val}${_p$58}`;
+      const _p$59 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(entry.ctr_early);
+      out.val = `${out.val}${_p$59}`;
+      const _p$60 = ",\"ctr_late\":";
+      out.val = `${out.val}${_p$60}`;
+      const _p$61 = _M0FP2161476577143_2dalt16admetric_2dguard12json__metric(entry.ctr_late);
+      out.val = `${out.val}${_p$61}`;
+      const _p$62 = ",\"flags\":[";
+      out.val = `${out.val}${_p$62}`;
       let first_flag = true;
       const _bind$4 = entry.flags;
       const _bind$5 = _bind$4.len;
@@ -5457,16 +5702,16 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13ranking__json(ranking) {
             _M0IPB13StringBuilderPB6Logger11write__char(out, 44);
           }
           first_flag = false;
-          const _p$59 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(flag);
-          out.val = `${out.val}${_p$59}`;
+          const _p$63 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(flag);
+          out.val = `${out.val}${_p$63}`;
           _tmp$2 = _$2 + 1 | 0;
           continue;
         } else {
           break;
         }
       }
-      const _p$59 = "]}";
-      out.val = `${out.val}${_p$59}`;
+      const _p$63 = "]}";
+      out.val = `${out.val}${_p$63}`;
       _tmp = _ + 1 | 0;
       continue;
     } else {
@@ -5556,7 +5801,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard18insights__to__json(insights
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard11merge__csvs(inputs) {
   const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _p = "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts";
+  const _p = "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts,video_2s,video_6s";
   out.val = `${out.val}${_p}`;
   const _bind = inputs.len;
   const _bind$2 = inputs.buf;
@@ -5591,52 +5836,384 @@ function _M0FP2161476577143_2dalt16admetric_2dguard11merge__csvs(inputs) {
   }
   return out.val;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(canonical) {
-  const insights = _M0FP2161476577143_2dalt16admetric_2dguard13insights__csv(canonical);
+function _M0FP2161476577143_2dalt16admetric_2dguard17dedupe__canonical(canonical) {
+  const rows = _M0FP2161476577143_2dalt16admetric_2dguard10parse__csv(canonical);
+  if (rows.len <= 1) {
+    return { _0: canonical, _1: "{\"removed_exact\":0,\"overlap_warnings\":[]}" };
+  }
+  if (0 >= rows.len) {
+    $panic();
+  }
+  const headers = rows.buf[0];
+  const date_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "date");
+  const group_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "campaign");
+  const _p = _M0MPC15array5Array20unsafe__make__uninitGRP2161476577143_2dalt16admetric_2dguard9RankEntryE(headers.len);
+  const _p$2 = headers.len;
+  const _p$3 = headers.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = _M0FP2161476577143_2dalt16admetric_2dguard5lower(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(_p$5));
+      _p.buf[_p$4] = _p$6;
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const platform_col = _M0FP2161476577143_2dalt16admetric_2dguard13column__index(_p, new _M0TPB5ArrayGsE(["platform"], 1));
+  const seen_lines = new _M0TPB5ArrayGsE([], 0);
+  const seen_keys = new _M0TPB5ArrayGsE([], 0);
+  const warnings = new _M0TPB5ArrayGsE([], 0);
   const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _p = "{\"insights\":{\"data\":";
-  out.val = `${out.val}${_p}`;
-  const _p$2 = _M0FP2161476577143_2dalt16admetric_2dguard18insights__to__json(insights);
-  out.val = `${out.val}${_p$2}`;
-  const _p$3 = ",\"alerts_markdown\":";
-  out.val = `${out.val}${_p$3}`;
-  const _p$4 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard20alerts__to__markdown(insights));
+  const _p$4 = _M0FP2161476577143_2dalt16admetric_2dguard14join__csv__row(headers);
   out.val = `${out.val}${_p$4}`;
-  const _p$5 = ",\"ranking_markdown\":";
-  out.val = `${out.val}${_p$5}`;
-  const _p$6 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard21ranking__to__markdown(insights));
-  out.val = `${out.val}${_p$6}`;
-  const _p$7 = "},\"validation\":";
-  out.val = `${out.val}${_p$7}`;
-  const _p$8 = _M0FP2161476577143_2dalt16admetric_2dguard16report__to__json(_M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einner(canonical, 0.01));
+  let removed = 0;
+  let r = 1;
+  while (true) {
+    if (r < rows.len) {
+      const _bind = r;
+      if (_bind < 0 || _bind >= rows.len) {
+        $panic();
+      }
+      const row = rows.buf[_bind];
+      const line = _M0FP2161476577143_2dalt16admetric_2dguard14join__csv__row(row);
+      if (_M0MPC15array5Array8containsGsE(seen_lines, line)) {
+        removed = removed + 1 | 0;
+      } else {
+        _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(seen_lines, line);
+        const key = `${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, platform_col)}|${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, group_col)}|${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, date_col)}`;
+        if (_M0MPC15array5Array8containsGsE(seen_keys, key) && warnings.len < 20) {
+          const warning = `同平台同广告组同日期有多行且数字不同（${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, platform_col)} · ${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, group_col)} · ${_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, date_col)}）：可能是素材级多行，也可能是重叠日期重复导出；已保留并计入，请核对是否重复累计`;
+          if (!_M0MPC15array5Array8containsGsE(warnings, warning)) {
+            _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(warnings, warning);
+          }
+        } else {
+          if (!_M0MPC15array5Array8containsGsE(seen_keys, key)) {
+            _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(seen_keys, key);
+          }
+        }
+        _M0IPB13StringBuilderPB6Logger11write__char(out, 10);
+        out.val = `${out.val}${line}`;
+      }
+      r = r + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const json = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$5 = "{\"removed_exact\":";
+  json.val = `${json.val}${_p$5}`;
+  const _p$6 = _M0MPC13int3Int18to__string_2einner(removed, 10);
+  json.val = `${json.val}${_p$6}`;
+  const _p$7 = ",\"overlap_warnings\":[";
+  json.val = `${json.val}${_p$7}`;
+  let first = true;
+  const _bind = warnings.len;
+  const _bind$2 = warnings.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind) {
+      const warning = _bind$2[_];
+      if (!first) {
+        _M0IPB13StringBuilderPB6Logger11write__char(json, 44);
+      }
+      first = false;
+      const _p$8 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(warning);
+      json.val = `${json.val}${_p$8}`;
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _p$8 = "]}";
+  json.val = `${json.val}${_p$8}`;
+  return { _0: out.val, _1: json.val };
+}
+function _M0FP2161476577143_2dalt16admetric_2dguard14overview__jsonN3numS2054(row, col) {
+  if (col < 0 || _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, col) === "") {
+    return 0;
+  } else {
+    const _bind = _M0FP2161476577143_2dalt16admetric_2dguard13parse__number(_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, col));
+    if (_bind.$tag === 1) {
+      const _Some = _bind;
+      return _Some._0;
+    } else {
+      return 0;
+    }
+  }
+}
+function _M0FP2161476577143_2dalt16admetric_2dguard14overview__json(canonical) {
+  const rows = _M0FP2161476577143_2dalt16admetric_2dguard10parse__csv(canonical);
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "{\"by_currency\":[";
+  out.val = `${out.val}${_p}`;
+  if (rows.len <= 1) {
+    const _p$2 = "],\"note\":\"无数据\"}";
+    out.val = `${out.val}${_p$2}`;
+    return out.val;
+  }
+  if (0 >= rows.len) {
+    $panic();
+  }
+  const headers = rows.buf[0];
+  const spend_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "spend");
+  const revenue_col = _M0FP2161476577143_2dalt16admetric_2dguard13field__column(headers, "revenue");
+  const _p$2 = _M0MPC15array5Array20unsafe__make__uninitGRP2161476577143_2dalt16admetric_2dguard9RankEntryE(headers.len);
+  const _p$3 = headers.len;
+  const _p$4 = headers.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$5 = _tmp;
+    if (_p$5 < _p$3) {
+      const _p$6 = _p$4[_p$5];
+      const _p$7 = _M0FP2161476577143_2dalt16admetric_2dguard5lower(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(_p$6));
+      _p$2.buf[_p$5] = _p$7;
+      _tmp = _p$5 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const platform_col = _M0FP2161476577143_2dalt16admetric_2dguard13column__index(_p$2, new _M0TPB5ArrayGsE(["platform"], 1));
+  const _p$5 = _M0MPC15array5Array20unsafe__make__uninitGRP2161476577143_2dalt16admetric_2dguard9RankEntryE(headers.len);
+  const _p$6 = headers.len;
+  const _p$7 = headers.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _p$8 = _tmp$2;
+    if (_p$8 < _p$6) {
+      const _p$9 = _p$7[_p$8];
+      const _p$10 = _M0FP2161476577143_2dalt16admetric_2dguard5lower(_M0FP2161476577143_2dalt16admetric_2dguard11trim__field(_p$9));
+      _p$5.buf[_p$8] = _p$10;
+      _tmp$2 = _p$8 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const currency_col = _M0FP2161476577143_2dalt16admetric_2dguard13column__index(_p$5, new _M0TPB5ArrayGsE(["currency"], 1));
+  const currencies = new _M0TPB5ArrayGsE([], 0);
+  let r = 1;
+  while (true) {
+    if (r < rows.len) {
+      const _bind = r;
+      if (_bind < 0 || _bind >= rows.len) {
+        $panic();
+      }
+      const c = _M0FP2161476577143_2dalt16admetric_2dguard4cell(rows.buf[_bind], currency_col);
+      if (!_M0MPC15array5Array8containsGsE(currencies, c)) {
+        _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(currencies, c);
+      }
+      r = r + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let first_currency = true;
+  const _bind = currencies.len;
+  const _bind$2 = currencies.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind) {
+      const currency = _bind$2[_];
+      let ad_spend = 0;
+      let attributed = 0;
+      let store_sales = 0;
+      let has_store = false;
+      const platform_revenue = new _M0TPB5ArrayGUsdEE([], 0);
+      let i = 1;
+      while (true) {
+        if (i < rows.len) {
+          const _bind$3 = i;
+          if (_bind$3 < 0 || _bind$3 >= rows.len) {
+            $panic();
+          }
+          const row = rows.buf[_bind$3];
+          if (_M0FP2161476577143_2dalt16admetric_2dguard4cell(row, currency_col) === currency) {
+            const platform = _M0FP2161476577143_2dalt16admetric_2dguard4cell(row, platform_col);
+            if (platform === "Shopify") {
+              has_store = true;
+              store_sales = store_sales + _M0FP2161476577143_2dalt16admetric_2dguard14overview__jsonN3numS2054(row, revenue_col);
+            } else {
+              ad_spend = ad_spend + _M0FP2161476577143_2dalt16admetric_2dguard14overview__jsonN3numS2054(row, spend_col);
+              const rev = _M0FP2161476577143_2dalt16admetric_2dguard14overview__jsonN3numS2054(row, revenue_col);
+              attributed = attributed + rev;
+              let found = false;
+              let j = 0;
+              while (true) {
+                if (j < platform_revenue.len) {
+                  const _bind$4 = j;
+                  if (_bind$4 < 0 || _bind$4 >= platform_revenue.len) {
+                    $panic();
+                  }
+                  if (platform_revenue.buf[_bind$4]._0 === platform) {
+                    const _bind$5 = j;
+                    const _bind$6 = j;
+                    if (_bind$6 < 0 || _bind$6 >= platform_revenue.len) {
+                      $panic();
+                    }
+                    const _bind$7 = { _0: platform, _1: platform_revenue.buf[_bind$6]._1 + rev };
+                    if (_bind$5 < 0 || _bind$5 >= platform_revenue.len) {
+                      $panic();
+                    }
+                    platform_revenue.buf[_bind$5] = _bind$7;
+                    found = true;
+                  }
+                  j = j + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              if (!found) {
+                _M0MPC15array5Array4pushGRP2161476577143_2dalt16admetric_2dguard5AlertE(platform_revenue, { _0: platform, _1: rev });
+              }
+            }
+          }
+          i = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (!first_currency) {
+        _M0IPB13StringBuilderPB6Logger11write__char(out, 44);
+      }
+      first_currency = false;
+      const _p$8 = "{\"currency\":";
+      out.val = `${out.val}${_p$8}`;
+      const _p$9 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(currency);
+      out.val = `${out.val}${_p$9}`;
+      const _p$10 = ",\"ad_spend\":";
+      out.val = `${out.val}${_p$10}`;
+      const _p$11 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(ad_spend);
+      out.val = `${out.val}${_p$11}`;
+      const _p$12 = ",\"attributed_revenue\":";
+      out.val = `${out.val}${_p$12}`;
+      const _p$13 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(attributed);
+      out.val = `${out.val}${_p$13}`;
+      const _p$14 = ",\"attributed_by_platform\":[";
+      out.val = `${out.val}${_p$14}`;
+      let first_platform = true;
+      const _bind$3 = platform_revenue.len;
+      const _bind$4 = platform_revenue.buf;
+      let _tmp$4 = 0;
+      while (true) {
+        const _$2 = _tmp$4;
+        if (_$2 < _bind$3) {
+          const _foreach_element = _bind$4[_$2];
+          const _platform = _foreach_element._0;
+          const _rev = _foreach_element._1;
+          if (!first_platform) {
+            _M0IPB13StringBuilderPB6Logger11write__char(out, 44);
+          }
+          first_platform = false;
+          const _p$15 = "{\"platform\":";
+          out.val = `${out.val}${_p$15}`;
+          const _p$16 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_platform);
+          out.val = `${out.val}${_p$16}`;
+          const _p$17 = ",\"revenue\":";
+          out.val = `${out.val}${_p$17}`;
+          const _p$18 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(_rev);
+          out.val = `${out.val}${_p$18}`;
+          _M0IPB13StringBuilderPB6Logger11write__char(out, 125);
+          _tmp$4 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _p$15 = "],\"store_sales\":";
+      out.val = `${out.val}${_p$15}`;
+      const _p$16 = has_store ? _M0FP2161476577143_2dalt16admetric_2dguard14format__number(store_sales) : "null";
+      out.val = `${out.val}${_p$16}`;
+      const _p$17 = ",\"mer\":";
+      out.val = `${out.val}${_p$17}`;
+      const _p$18 = has_store && ad_spend > 0 ? _M0FP2161476577143_2dalt16admetric_2dguard14format__number(store_sales / ad_spend) : "null";
+      out.val = `${out.val}${_p$18}`;
+      _M0IPB13StringBuilderPB6Logger11write__char(out, 125);
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _p$8 = "],\"note\":\"平台归因收入分平台展示、可能重复归因，不直接合计冒充总收入；MER=店铺实际销售额/总广告花费（同币种），无店铺数据时无法计算 MER\"}";
   out.val = `${out.val}${_p$8}`;
-  const _p$9 = ",\"summaries\":{";
+  return out.val;
+}
+function _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(canonical_in, target_cpa, target_roas) {
+  const _bind = _M0FP2161476577143_2dalt16admetric_2dguard17dedupe__canonical(canonical_in);
+  const _canonical = _bind._0;
+  const _dedupe_json = _bind._1;
+  const insights = _M0FP2161476577143_2dalt16admetric_2dguard28insights__csv__with__targets(_canonical, target_cpa, target_roas);
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "{\"overview\":";
+  out.val = `${out.val}${_p}`;
+  const _p$2 = _M0FP2161476577143_2dalt16admetric_2dguard14overview__json(_canonical);
+  out.val = `${out.val}${_p$2}`;
+  const _p$3 = ",\"dedupe\":";
+  out.val = `${out.val}${_p$3}`;
+  out.val = `${out.val}${_dedupe_json}`;
+  const _p$4 = ",\"targets\":{\"target_cpa\":";
+  out.val = `${out.val}${_p$4}`;
+  const _p$5 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(target_cpa);
+  out.val = `${out.val}${_p$5}`;
+  const _p$6 = ",\"target_roas\":";
+  out.val = `${out.val}${_p$6}`;
+  const _p$7 = _M0FP2161476577143_2dalt16admetric_2dguard14format__number(target_roas);
+  out.val = `${out.val}${_p$7}`;
+  const _p$8 = "},\"insights\":{\"data\":";
+  out.val = `${out.val}${_p$8}`;
+  const _p$9 = _M0FP2161476577143_2dalt16admetric_2dguard18insights__to__json(insights);
   out.val = `${out.val}${_p$9}`;
+  const _p$10 = ",\"alerts_markdown\":";
+  out.val = `${out.val}${_p$10}`;
+  const _p$11 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard20alerts__to__markdown(insights));
+  out.val = `${out.val}${_p$11}`;
+  const _p$12 = ",\"ranking_markdown\":";
+  out.val = `${out.val}${_p$12}`;
+  const _p$13 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard21ranking__to__markdown(insights));
+  out.val = `${out.val}${_p$13}`;
+  const _p$14 = "},\"validation\":";
+  out.val = `${out.val}${_p$14}`;
+  const _p$15 = _M0FP2161476577143_2dalt16admetric_2dguard16report__to__json(_M0FP2161476577143_2dalt16admetric_2dguard21validate__csv_2einner(_canonical, 0.01));
+  out.val = `${out.val}${_p$15}`;
+  const _p$16 = ",\"summaries\":{";
+  out.val = `${out.val}${_p$16}`;
   let granularities_buf = [0, 1, 2, 3];
   let granularities_len = 4;
   let first = true;
-  const _bind = granularities_len;
-  const _bind$2 = granularities_buf;
+  const _bind$2 = granularities_len;
+  const _bind$3 = granularities_buf;
   let _tmp = 0;
   while (true) {
     const _ = _tmp;
-    if (_ < _bind) {
-      const granularity = _bind$2[_];
+    if (_ < _bind$2) {
+      const granularity = _bind$3[_];
       if (!first) {
         _M0IPB13StringBuilderPB6Logger11write__char(out, 44);
       }
       first = false;
-      const summary = _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csv(canonical, granularity);
-      const _p$10 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard17granularity__name(granularity));
-      out.val = `${out.val}${_p$10}`;
-      const _p$11 = ":{\"data\":";
-      out.val = `${out.val}${_p$11}`;
-      const _p$12 = _M0FP2161476577143_2dalt16admetric_2dguard17summary__to__json(summary);
-      out.val = `${out.val}${_p$12}`;
-      const _p$13 = ",\"markdown\":";
-      out.val = `${out.val}${_p$13}`;
-      const _p$14 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(summary));
-      out.val = `${out.val}${_p$14}`;
+      const summary = _M0FP2161476577143_2dalt16admetric_2dguard14summarize__csv(_canonical, granularity);
+      const _p$17 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard17granularity__name(granularity));
+      out.val = `${out.val}${_p$17}`;
+      const _p$18 = ":{\"data\":";
+      out.val = `${out.val}${_p$18}`;
+      const _p$19 = _M0FP2161476577143_2dalt16admetric_2dguard17summary__to__json(summary);
+      out.val = `${out.val}${_p$19}`;
+      const _p$20 = ",\"markdown\":";
+      out.val = `${out.val}${_p$20}`;
+      const _p$21 = _M0FP2161476577143_2dalt16admetric_2dguard12json__string(_M0FP2161476577143_2dalt16admetric_2dguard21summary__to__markdown(summary));
+      out.val = `${out.val}${_p$21}`;
       _M0IPB13StringBuilderPB6Logger11write__char(out, 125);
       _tmp = _ + 1 | 0;
       continue;
@@ -5644,12 +6221,12 @@ function _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(ca
       break;
     }
   }
-  const _p$10 = "}}";
-  out.val = `${out.val}${_p$10}`;
+  const _p$17 = "}}";
+  out.val = `${out.val}${_p$17}`;
   return out.val;
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard18analyze__csv__json(input) {
-  return _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(_M0FP2161476577143_2dalt16admetric_2dguard14normalize__csv(input));
+function _M0FP2161476577143_2dalt16admetric_2dguard33analyze__csv__json__with__targets(input, target_cpa, target_roas) {
+  return _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(_M0FP2161476577143_2dalt16admetric_2dguard14normalize__csv(input), target_cpa, target_roas);
 }
 function _M0FP2161476577143_2dalt16admetric_2dguard13slice__string(chars, start, end) {
   const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -5672,7 +6249,7 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13slice__string(chars, start,
 function _M0FP2161476577143_2dalt16admetric_2dguard13split__joined(joined) {
   const parts = new _M0TPB5ArrayGsE([], 0);
   const chars = _M0MPC16string6String9to__array(joined);
-  const sep = _M0MPC16string6String9to__array(_M0FP2161476577143_2dalt16admetric_2dguard13split__joinedN9separatorS1947);
+  const sep = _M0MPC16string6String9to__array(_M0FP2161476577143_2dalt16admetric_2dguard13split__joinedN9separatorS2133);
   let start = 0;
   let i = 0;
   while (true) {
@@ -5732,13 +6309,17 @@ function _M0FP2161476577143_2dalt16admetric_2dguard13split__joined(joined) {
     }
   }
 }
-function _M0FP2161476577143_2dalt16admetric_2dguard19analyze__csvs__json(joined) {
+function _M0FP2161476577143_2dalt16admetric_2dguard34analyze__csvs__json__with__targets(joined, target_cpa, target_roas) {
   const parts = _M0FP2161476577143_2dalt16admetric_2dguard13split__joined(joined);
   if (parts.len <= 1) {
-    return _M0FP2161476577143_2dalt16admetric_2dguard18analyze__csv__json(joined);
+    return _M0FP2161476577143_2dalt16admetric_2dguard33analyze__csv__json__with__targets(joined, target_cpa, target_roas);
   }
-  return _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(_M0FP2161476577143_2dalt16admetric_2dguard11merge__csvs(parts));
+  return _M0FP2161476577143_2dalt16admetric_2dguard24analyze__canonical__json(_M0FP2161476577143_2dalt16admetric_2dguard11merge__csvs(parts), target_cpa, target_roas);
+}
+function _M0FP2161476577143_2dalt16admetric_2dguard19analyze__csvs__json(joined) {
+  return _M0FP2161476577143_2dalt16admetric_2dguard34analyze__csvs__json__with__targets(joined, 0, 0);
 }
 (() => {
   _M0FP4161476577143_2dalt16admetric_2dguard3cmd3web17register__analyze((csv) => _M0FP2161476577143_2dalt16admetric_2dguard19analyze__csvs__json(csv));
+  _M0FP4161476577143_2dalt16admetric_2dguard3cmd3web26register__analyze__targets((csv, cpa, roas) => _M0FP2161476577143_2dalt16admetric_2dguard34analyze__csvs__json__with__targets(csv, cpa, roas));
 })();
