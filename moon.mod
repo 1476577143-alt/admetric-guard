@@ -10,4 +10,4 @@ license = "MIT"
 
 keywords = [ "csv", "advertising", "data-quality", "validation" ]
 
-description = "AdMetric Guard: validate advertising CSV reports by recomputing CTR/CPC/CPM/ROAS and flagging anomalies."
+description = "AdMetric Guard: validate advertising CSV reports and aggregate them into weekly/monthly/quarterly/yearly summaries by ad group."
