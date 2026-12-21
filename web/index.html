@@ -48,11 +48,19 @@
   .issues ul{margin:0;padding-left:18px;font-size:13.5px}
   section.summary h2{font-size:16px;margin:0}
   .summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .table-scroll{overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
-  table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+  /* Every generated report/ranking table lives in a fixed-height
+     frame: rows scroll inside the box instead of stretching the
+     page, and the header row stays pinned while scrolling. */
+  .table-scroll{overflow:auto;max-height:min(420px,60vh);margin-top:10px;
+    border:1px solid var(--line);border-radius:10px;overscroll-behavior:contain;
+    scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap}
   th,td{border-bottom:1px solid var(--line);padding:7px 7px;text-align:right}
   th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
-  th{color:var(--muted);font-weight:600}
+  thead th{position:sticky;top:0;z-index:2;background:var(--card);
+    color:var(--muted);font-weight:600;box-shadow:0 1px 0 var(--line)}
+  .issues ul{max-height:240px;overflow:auto;overscroll-behavior:contain;
+    scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
   tr.total td{font-weight:700;border-top:2px solid var(--line)}
   .note{color:var(--muted);font-size:12.5px;margin-top:18px}
   .alerts{border-color:#fecaca;background:#fef2f2;color:#991b1b}
@@ -140,8 +148,9 @@
   .conclusion.ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
   @media (prefers-color-scheme: dark){ .conclusion{border-color:#7f1d1d;background:#2a1215;color:#fca5a5} }
   .stat.alarm .num{color:#dc2626}
-  .scroll-hint{display:none;color:var(--muted);font-size:12px;margin-top:6px}
-  @media (max-width:560px){ table{font-size:14px} .scroll-hint{display:block}
+  .scroll-hint{color:var(--muted);font-size:12px;margin-top:6px}
+  @media (max-width:560px){ table{font-size:14px}
+    .table-scroll{max-height:min(360px,55vh)}
     header h1{font-size:20px} .wrap{padding:14px 12px 40px} }
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
@@ -566,7 +575,7 @@
                   : "<td>—</td>")
               + "</tr>";
           }).join("")
-        + "</tbody></table></div></section>";
+        + '</tbody></table></div><p class="scroll-hint">排行榜固定高度，框内可上下左右滑动，表头固定</p></section>';
       return card;
     }
 
@@ -616,7 +625,7 @@
               : (r.type === "subtotal" ? ' class="subtotal"' : "")) + ">"
               + r.cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
           }).join("")
-        + '</tbody></table></div><p class="scroll-hint">表格可左右滑动查看全部列</p></section>';
+        + '</tbody></table></div><p class="scroll-hint">表格固定高度，框内可上下左右滑动，表头固定</p></section>';
     }
 
     function issuesHtml(){
