@@ -446,32 +446,48 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
   // Peer context inside this platform only: an entry whose focus
   // metric is under half the platform average gets called out in
   // that platform's own terms.
-  let with_peer = entries.map(fn(entry) {
-    let (_, value, higher_better, _) = focus_metric(entry)
-    let mut sum = 0.0
-    let mut count = 0
-    for other in entries {
-      let (_, other_value, _, _) = focus_metric(other)
-      match other_value {
-        Some(v) => {
-          sum += v
-          count += 1
-        }
+  // Median of sufficiently-sampled peers: an unweighted mean of
+  // ratios is skewed by tiny groups; practitioners compare to the
+  // typical peer, not the average of ratios.
+  let peer_values : Array[Double] = []
+  for other in entries {
+    if other.impressions >= 1000.0 && other.clicks >= 20.0 {
+      match focus_metric(other).1 {
+        Some(v) => peer_values.push(v)
         None => ()
       }
     }
+  }
+  let mut pi = 1
+  while pi < peer_values.length() {
+    let mut pj = pi
+    while pj > 0 && peer_values[pj] < peer_values[pj - 1] {
+      let tmp = peer_values[pj]
+      peer_values[pj] = peer_values[pj - 1]
+      peer_values[pj - 1] = tmp
+      pj -= 1
+    }
+    pi += 1
+  }
+  let peer_median = if peer_values.length() >= 3 {
+    Some(peer_values[peer_values.length() / 2])
+  } else {
+    None
+  }
+  let with_peer = entries.map(fn(entry) {
+    let (_, value, higher_better, _) = focus_metric(entry)
     let flags = entry.flags.copy()
-    match value {
-      Some(v) =>
-        if count >= 2 && higher_better && entry.impressions >= 1000.0 &&
-          v < sum / count.to_double() * 0.5 {
+    match (value, peer_median) {
+      (Some(v), Some(median)) =>
+        if higher_better && entry.impressions >= 1000.0 &&
+          entry.clicks >= 20.0 && median > 0.0 && v < median * 0.5 {
           flags.push(
-            "低于同平台平均：" +
+            "低于同平台典型水平：" +
             focus_text(entry) +
-            "，不到同平台平均的一半",
+            "，不到同平台中位数的一半",
           )
         }
-      None => ()
+      _ => ()
     }
     { ..entry, flags }
   })
@@ -556,7 +572,7 @@ fn platform_flags(
             percent_text(Some(early)) +
             " 掉到 " +
             percent_text(Some(late)) +
-            "，考虑换新或降预算",
+            "，建议结合频次与受众重叠确认后，再考虑换新或降预算",
           )
         }
       _ => ()
@@ -566,6 +582,8 @@ fn platform_flags(
       mine,
       fn(r) { r.video_3s },
       fn(r) { r.video_views },
+      1000.0,
+      50.0,
     )
     match (hook_early, hook_late) {
       (Some(early), Some(late)) =>
@@ -575,7 +593,7 @@ fn platform_flags(
             percent_text(Some(early)) +
             " 掉到 " +
             percent_text(Some(late)) +
-            "，先换素材开头",
+            "，建议先换素材开头再观察",
           )
         }
       _ => ()
@@ -620,9 +638,9 @@ fn platform_flags(
     "百度营销" | "Google Ads" | "Google" =>
       if spend > 0.0 && conversions == 0.0 && has_conversions {
         flags.push(
-          "贵词无转化：已花费 " +
+          "贵词无转化（观察期累计）：已花费 " +
           format_fixed(spend, 2) +
-          "，转化仍为 0，先降价或暂停这个词",
+          "，转化仍为 0；考虑转化延迟后，再结合搜索词相关性降价或收紧匹配",
         )
       }
     "淘宝万相台" | "京东京准通" | "拼多多" | "Shopee Ads" | "Lazada Sponsored" => {
@@ -672,11 +690,11 @@ fn platform_flags(
       }
       if revenue > 0.0 && spend / revenue > 0.5 {
         flags.push(
-          "广告销售占比偏高：ACOS " +
+          "ACOS 高于 50% 参考线： " +
           percent_text(Some(spend / revenue)) +
           "，订单 " +
           format_number(orders) +
-          "，先降竞价或优化关键词",
+          "；是否偏高需结合类目毛利判断，再考虑降竞价或优化关键词",
         )
       }
     }
@@ -735,6 +753,13 @@ fn rank_of(
 /// Within one platform: its own focus metric first, then CTR,
 /// then spend. Entries without the focus metric rank last.
 fn entry_before(a : RankEntry, b : RankEntry) -> Bool {
+  // Insufficient samples never outrank proven groups, however
+  // flattering their ratio looks on a handful of clicks.
+  let a_small = a.impressions < 1000.0 || a.clicks < 20.0
+  let b_small = b.impressions < 1000.0 || b.clicks < 20.0
+  if a_small != b_small {
+    return b_small
+  }
   let (_, va, higher_better, _) = focus_metric(a)
   let (_, vb, _, _) = focus_metric(b)
   match (va, vb) {
@@ -759,32 +784,46 @@ fn entry_before(a : RankEntry, b : RankEntry) -> Bool {
 
 ///|
 fn ctr_halves(mine : Array[DayRow]) -> (Double?, Double?) {
-  ratio_halves(mine, fn(r) { r.clicks }, fn(r) { r.impressions })
+  // 1000+ impressions and 30+ early clicks per side: below that a
+  // 30% CTR swing is inside normal noise.
+  ratio_halves(mine, fn(r) { r.clicks }, fn(r) { r.impressions }, 1000.0, 30.0)
 }
 
 ///|
 /// Numerator/denominator rate of the first vs second half of a
-/// group's date range; both halves need a denominator of 500+.
+/// group's date range. Fatigue needs at least 4 calendar days,
+/// enough denominator on both sides and enough early numerator
+/// events; with a week or more of data the first day (learning /
+/// cold start) is excluded from the early baseline.
 fn ratio_halves(
   mine : Array[DayRow],
   num : (DayRow) -> Double,
   den : (DayRow) -> Double,
+  min_den : Double,
+  min_early_num : Double,
 ) -> (Double?, Double?) {
   if mine.length() < 2 {
     return (None, None)
   }
   let first_day = mine[0].ordinal
   let last_day = mine[mine.length() - 1].ordinal
-  if last_day == first_day {
+  if last_day - first_day < 3 {
     return (None, None)
   }
-  let midpoint = (first_day + last_day) / 2
+  let start_day = if last_day - first_day >= 6 {
+    first_day + 1
+  } else {
+    first_day
+  }
+  let midpoint = (start_day + last_day) / 2
   let mut early_num = 0.0
   let mut early_den = 0.0
   let mut late_num = 0.0
   let mut late_den = 0.0
   for row in mine {
-    if row.ordinal <= midpoint {
+    if row.ordinal < start_day {
+      ()
+    } else if row.ordinal <= midpoint {
       early_num += num(row)
       early_den += den(row)
     } else {
@@ -792,7 +831,8 @@ fn ratio_halves(
       late_den += den(row)
     }
   }
-  if early_den < 500.0 || late_den < 500.0 {
+  if early_den < min_den || late_den < min_den ||
+    early_num < min_early_num {
     return (None, None)
   }
   (Some(early_num / early_den), Some(late_num / late_den))
@@ -888,7 +928,7 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
     while i < mine.length() {
       let today = mine[i]
       if platform == "Shopify" {
-        if i > 0 {
+        if i > 0 && today.ordinal == mine[i - 1].ordinal + 1 {
           let prev = mine[i - 1]
           if prev.orders >= 10.0 && today.orders <= prev.orders * 0.5 &&
             today.impressions >= prev.impressions * 0.7 {
@@ -911,15 +951,26 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
           }
         }
       } else {
+        // No return means every reported return signal is zero;
+        // revenue still in attribution while conversions exist is
+        // not burning money.
+        let any_signal = today.has_revenue || today.has_conversions ||
+          today.has_orders
+        let all_zero = (!today.has_revenue || today.revenue == 0.0) &&
+          (!today.has_conversions || today.conversions == 0.0) &&
+          (!today.has_orders || today.orders == 0.0)
         if today.spend >= avg_daily_spend * 0.5 && today.spend > 0.0 &&
-          ((today.has_revenue && today.revenue == 0.0) ||
-          (today.has_conversions && today.conversions == 0.0) ||
-          (today.has_orders && today.orders == 0.0)) {
+          any_signal && all_zero {
           no_return_days.push(today)
         }
-        if i > 0 {
+        if i > 0 && today.ordinal == mine[i - 1].ordinal + 1 {
           let prev = mine[i - 1]
-          if prev.spend > 0.0 && today.spend >= prev.spend * 2.0 &&
+          // Small bases double trivially (50 -> 150 is not the same
+          // event as 5000 -> 15000): require a meaningful base and
+          // a meaningful absolute increase vs the platform average.
+          if prev.spend >= avg_daily_spend * 0.3 &&
+            today.spend >= prev.spend * 2.0 &&
+            today.spend - prev.spend >= avg_daily_spend * 0.5 &&
             today.spend >= avg_daily_spend {
             alerts.push({
               kind: "spend_spike",
@@ -945,7 +996,14 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
           }
           let (cost_label, today_den) = daily_cost(today)
           let (_, prev_den) = daily_cost(prev)
-          if prev_den >= 10.0 && today_den >= 10.0 {
+          let min_den = if cost_label == "关键词点击成本" ||
+            cost_label == "每次点击成本" {
+            50.0
+          } else {
+            20.0
+          }
+          if prev_den >= min_den && today_den >= min_den &&
+            today.spend >= avg_daily_spend * 0.5 {
             let prev_cost = prev.spend / prev_den
             let today_cost = today.spend / today_den
             if prev_cost > 0.0 && today_cost >= prev_cost * 1.5 &&
@@ -973,13 +1031,14 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
                 cost_label +
                 " " +
                 format_fixed(avg_cost, 2) +
-                "）",
+                "）；单日成本波动大，结合转化量再判断",
               })
             }
           }
           if platform == "Amazon Ads" && today.revenue > 0.0 &&
+            today.orders >= 3.0 &&
             today.spend / today.revenue > 0.5 &&
-            today.spend >= avg_daily_spend * 0.5 {
+            today.spend >= avg_daily_spend {
             alerts.push({
               kind: "acos_high",
               group: name,
@@ -994,7 +1053,7 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
               percent_text(Some(today.spend / today.revenue)) +
               "，订单 " +
               format_number(today.orders) +
-              "，先降竞价或优化关键词",
+              "；是否偏高需结合类目毛利判断，再考虑降竞价或优化关键词",
             })
           }
         }
@@ -1023,7 +1082,11 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
         (run_end - run_start + 1).to_string() +
         " 天"
       }
-      alerts.push({
+      // One zero day is usually attribution delay; alert only on
+      // 2+ consecutive days or a cumulatively large spend.
+      if run_end - run_start + 1 >= 2 ||
+        run_spend >= avg_daily_spend * 2.0 {
+        alerts.push({
         kind: "spend_no_return",
         group: name,
         platform,
@@ -1038,8 +1101,9 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
         format_fixed(run_spend, 2) +
         "（本平台平均每天每组花费 " +
         format_fixed(avg_daily_spend, 2) +
-        "），建议检查承接页或暂停",
-      })
+        "）；已考虑单日归因延迟，建议核对承接页与归因窗口后再决定观察、降预算或暂停",
+        })
+      }
       run_start = run_end + 1
     }
   }

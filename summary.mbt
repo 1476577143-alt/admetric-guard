@@ -253,6 +253,10 @@ pub fn summary_to_markdown(report : SummaryReport) -> String {
   if currencies.length() > 1 {
     out.write_string("\n人民币与美元分开合计，不混算。")
   }
+  out.write_string(
+    "\n口径：周报按周一至周日（跨月周归入周一所在周），" +
+    "点击率/点击成本/千次展示成本/收入回报均以汇总总量重算，不取日均值平均。",
+  )
   if report.skipped_rows > 0 {
     out.write_string(
       "\n\n自动整理：" +

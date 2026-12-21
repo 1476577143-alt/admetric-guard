@@ -125,3 +125,36 @@ test "alert thresholds are relative to the account, not fixed amounts" {
     !insights.alerts.any(fn(a) { a.kind == "spend_spike" }),
   )
 }
+
+///|
+test "professional gates: small base, single zero day, gaps, small sample rank" {
+  // Small base doubling (5 -> 15) beside a large main group: no spike.
+  // Single zero-return day: attribution delay, no burn alert.
+  // Non-adjacent days are never compared as yesterday/today.
+  let csv =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,小测试,2000,50,5,20,2\n" +
+    "2026-12-02,小测试,2000,50,15,0,0\n" +
+    "2026-12-01,主力款,20000,500,500,2000,50\n" +
+    "2026-12-02,主力款,20000,500,500,2000,50\n" +
+    "2026-12-05,主力款,20000,500,1500,6000,150\n"
+  let insights = insights_csv(csv)
+  assert_true(!insights.alerts.any(fn(a) { a.kind == "spend_spike" }))
+  assert_true(!insights.alerts.any(fn(a) { a.kind == "spend_no_return" }))
+  // Revenue zero but conversions present is not no-return.
+  let csv2 =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,归因中,10000,250,200,0,10\n" +
+    "2026-12-02,归因中,10000,250,200,0,10\n" +
+    "2026-12-03,归因中,10000,250,200,0,10\n"
+  assert_true(
+    !insights_csv(csv2).alerts.any(fn(a) { a.kind == "spend_no_return" }),
+  )
+  // A tiny group with a flattering ratio never outranks a proven one.
+  let csv3 =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,新素材,300,15,10,200,2\n" +
+    "2026-12-01,主力款,20000,500,180,720,24\n" +
+    "2026-12-02,主力款,20000,500,180,720,24\n"
+  assert_eq(insights_csv(csv3).ranking[0].group, "主力款")
+}

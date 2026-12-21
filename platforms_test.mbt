@@ -186,7 +186,7 @@ test "meta flags the funnel break, amazon flags sales share" {
   assert_eq(amazon_insights.ranking[0].group, "Single Winder")
   assert_true(
     amazon_insights.ranking[1].flags.any(fn(f) {
-      f.contains("广告销售占比偏高")
+      f.contains("ACOS 高于 50% 参考线")
     }),
   )
   assert_true(
