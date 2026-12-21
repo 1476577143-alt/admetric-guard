@@ -155,6 +155,10 @@
   .sample-banner{border:2px dashed #d97706;background:#fffbeb;color:#92400e;
     border-radius:var(--radius);padding:12px 16px;margin-top:16px;font-size:15px;font-weight:700}
   @media (prefers-color-scheme: dark){ .sample-banner{border-color:#b45309;background:#2a1d08;color:#fcd34d} }
+  .guest-banner{border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);
+    border-radius:var(--radius);padding:12px 16px;margin-top:16px;font-size:14px;
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  .guest-banner button{flex:0 0 auto}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -402,10 +406,33 @@
       + '</ul><div class="row"><button type="button" onclick="document.getElementById(\'sample\').click()">先用示例数据看效果</button></div></div>';
     result.scrollIntoView({behavior:"smooth", block:"start"});
   }
-  // Sample data is temporary display only: it lives in this page's memory,
-  // is never written to localStorage/sessionStorage/cookies, and a refresh
-  // or closing the page makes it disappear. Real files replace it.
-  function analyze(csv, isSample){
+  // Guest records: a real report analysed without an account is kept in
+  // this browser's localStorage so refreshing or coming back later does
+  // not lose it. When accounts launch, this local record is merged into
+  // the account on first login. Sample data is temporary display only:
+  // it lives in this page's memory, is never written to storage, and a
+  // refresh or closing the page makes it disappear.
+  var GUEST_KEY = "admetric-guest-record-v1";
+  function saveGuestRecord(csv){
+    try {
+      localStorage.setItem(GUEST_KEY, JSON.stringify(
+        {csv: csv, savedAt: new Date().toISOString()}));
+      return true;
+    } catch(e){ return false; }
+  }
+  function loadGuestRecord(){
+    try {
+      var raw = localStorage.getItem(GUEST_KEY);
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      return rec && rec.csv ? rec : null;
+    } catch(e){ return null; }
+  }
+  function clearGuestRecord(){
+    try { localStorage.removeItem(GUEST_KEY); } catch(e){}
+  }
+  var guestSavedAt = null; // set when showing a saved/restored record
+  function analyze(csv, isSample, restoredAt){
     if (!csv || !csv.trim()){
       showError("没有读到内容", ["拖进来的文件是空的，或粘贴框里没填东西。",
         "下一步：从广告平台导出 CSV 报表，再拖进来；或点下面用示例数据先看效果。"]);
@@ -435,6 +462,14 @@
       return;
     }
 
+    if (!isSample){
+      if (restoredAt){ guestSavedAt = restoredAt; }
+      else if (saveGuestRecord(csv)){ guestSavedAt = new Date().toISOString(); }
+      else {
+        guestSavedAt = null;
+        showToast("报表太大，本机暂存空间不够，这次结果刷新后会消失");
+      }
+    }
     var insights = out.insights.data;
     var blocks = insights.platforms && insights.platforms.length
       ? insights.platforms
@@ -673,6 +708,18 @@
       }).join("");
     }
 
+    function guestBannerHtml(){
+      if (isSample || !guestSavedAt) return "";
+      var when = new Date(guestSavedAt).toLocaleString("zh-CN",
+        {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+      var head = restoredAt
+        ? "这是你上次的记录（" + when + "），已从本机暂存恢复。"
+        : "这份报表已暂存在本机（" + when + "），刷新或下次打开还在。";
+      return '<div class="guest-banner" role="status"><span>💾 ' + head
+        + '免登录期间记录只存在这台电脑的浏览器里，不上传；'
+        + '账号功能后期上线，登录后可保存到你的账号，本机记录会自动合并进去，不会丢。</span>'
+        + '<button type="button" id="clear-guest">清除本机记录</button></div>';
+    }
     function sampleBannerHtml(){
       if (!isSample) return "";
       return '<div class="sample-banner" role="status">⚠ 这是示例数据，不是你的报表'
@@ -681,7 +728,7 @@
     }
     function render(scroll){
       copyStore = {}; copySeq = 0;
-      result.innerHTML = sampleBannerHtml() + overviewHtml() + conclusionHtml() + detailHtml();
+      result.innerHTML = sampleBannerHtml() + guestBannerHtml() + overviewHtml() + conclusionHtml() + detailHtml();
       result.querySelectorAll("[data-group]").forEach(function(btn){
         btn.addEventListener("click", function(){
           selectedGroup = Number(btn.getAttribute("data-group"));
@@ -717,10 +764,18 @@
       });
       var again = document.getElementById("again");
       if (again) again.addEventListener("click", function(){ fileInput.click(); });
+      function wipeRecord(){
+        clearGuestRecord(); guestSavedAt = null;
+        result.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">'
+          + '<p style="margin:6px 0;font-size:15px;color:var(--ink);font-weight:600">本机记录已清除</p>'
+          + '<p style="margin:0;font-size:13.5px">把报表拖进上面的框重新分析，或点「用示例数据试一下」。</p></div>';
+        window.scrollTo({top:0, behavior:"smooth"});
+        showToast("本机记录已清除");
+      }
       var clear = document.getElementById("clear");
-      if (clear) clear.addEventListener("click", function(){
-        result.innerHTML = ""; window.scrollTo({top:0, behavior:"smooth"});
-      });
+      if (clear) clear.addEventListener("click", wipeRecord);
+      var clearGuest = document.getElementById("clear-guest");
+      if (clearGuest) clearGuest.addEventListener("click", wipeRecord);
       if (scroll) result.scrollIntoView({behavior:"smooth", block:"start"});
     }
     render(true);
@@ -790,6 +845,11 @@
     analyze(document.getElementById("paste").value);
   });
   document.getElementById("sample").addEventListener("click", function(){ analyze(SAMPLE, true); });
+  var savedRecord = loadGuestRecord();
+  if (!/[?&]sample=1/.test(location.search) && savedRecord){
+    analyze(savedRecord.csv, false, savedRecord.savedAt);
+    window.scrollTo(0,0);
+  }
   if (/[?&]sample=1/.test(location.search)){
     // Strip the flag from the address bar so refreshing returns to a blank
     // page instead of reloading the sample.
