@@ -386,26 +386,16 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
   }
   for name in group_names(rows) {
     let mine = daily_totals(rows_of(rows, name))
+    let no_return_days : Array[DayRow] = []
     let mut i = 0
     while i < mine.length() {
       let today = mine[i]
+      // No-return days are collected and reported once per
+      // consecutive run below, not once per day.
       if today.spend >= avg_daily_spend * 0.5 && today.spend > 0.0 &&
         ((today.has_revenue && today.revenue == 0.0) ||
         (today.has_conversions && today.conversions == 0.0)) {
-        alerts.push({
-          kind: "spend_no_return",
-          group: name,
-          date: today.date,
-          message: "只花钱不出单：" +
-          name +
-          " " +
-          today.date +
-          " 花费 " +
-          format_fixed(today.spend, 2) +
-          "（账户平均每天每组花费 " +
-          format_fixed(avg_daily_spend, 2) +
-          "），收入和加购/转化都是 0，建议检查落地页或暂停",
-        })
+        no_return_days.push(today)
       }
       if i > 0 {
         let prev = mine[i - 1]
@@ -457,6 +447,46 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
         }
       }
       i += 1
+    }
+    // One alert per consecutive no-return run, with the run's
+    // dates and total spend as the evidence.
+    let mut run_start = 0
+    while run_start < no_return_days.length() {
+      let mut run_end = run_start
+      let mut run_spend = no_return_days[run_start].spend
+      while run_end + 1 < no_return_days.length() &&
+        no_return_days[run_end + 1].ordinal ==
+        no_return_days[run_end].ordinal + 1 {
+        run_end += 1
+        run_spend += no_return_days[run_end].spend
+      }
+      let first = no_return_days[run_start]
+      let last = no_return_days[run_end]
+      let span = if run_end == run_start {
+        first.date
+      } else {
+        first.date +
+        " 至 " +
+        last.date +
+        " 连续 " +
+        (run_end - run_start + 1).to_string() +
+        " 天"
+      }
+      alerts.push({
+        kind: "spend_no_return",
+        group: name,
+        date: first.date,
+        message: "只花钱不出单：" +
+        name +
+        " " +
+        span +
+        " 共花费 " +
+        format_fixed(run_spend, 2) +
+        "（账户平均每天每组花费 " +
+        format_fixed(avg_daily_spend, 2) +
+        "），收入和加购/转化都是 0，建议检查落地页或暂停",
+      })
+      run_start = run_end + 1
     }
   }
   alerts

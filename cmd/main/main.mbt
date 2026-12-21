@@ -1,34 +1,39 @@
 ///|
-/// Demo entry point. Part 1 validates a small built-in sample report
-/// (the same data as examples/sample.csv). Part 2 aggregates a
-/// multi-group week of data (examples/weekly-sample.csv) into
-/// weekly / monthly / quarterly / yearly summaries.
+/// Demo entry point: burn alerts and creative ranking first (the
+/// decisions), then weekly / monthly / quarterly / yearly
+/// summaries, on a built-in week of data (examples/insights-sample.csv):
+/// 单只款 stable, 双只款 tiring out then spending triple with no
+/// return, 礼盒款 spending every day with no revenue.
 /// Run with `moon run cmd/main` from the project root.
 fn main {
-  let sample =
-    "date,impressions,clicks,spend,revenue,ctr,cpc,cpm,roas\n" +
-    "2026-12-01,10000,250,90,360,2.5%,0.36,9,4\n" +
-    "2026-12-02,8000,160,64,192,2.4%,0.4,8,3\n" +
-    "2026-12-04,0,12,30,0,0%,2.5,0,0\n"
-  let report = @lib.validate_csv(sample)
-  println("== 数据质检 ==")
-  println(@lib.report_summary(report))
-  println(@lib.report_to_json(report))
-  let weekly =
-    "date,campaign,impressions,clicks,spend,revenue\n" +
-    "2026-12-01,单只款,10000,250,90,360\n" +
-    "2026-12-01,双只款,6000,120,60,150\n" +
-    "2026-12-02,单只款,8000,160,64,192\n" +
-    "2026-12-02,双只款,5000,100,50,100\n" +
-    "2026-12-03,单只款,9000,225,81,324\n" +
-    "2026-12-03,双只款,,90,45,90\n" +
-    "2026-12-06,单只款,12000,360,108,540\n" +
-    "2026-12-06,双只款,7000,175,70,245\n"
+  let demo =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,单只款,10000,250,90,360,12\n" +
+    "2026-12-01,双只款,6000,150,60,150,5\n" +
+    "2026-12-01,礼盒款,4000,80,50,0,0\n" +
+    "2026-12-02,单只款,10000,250,90,360,12\n" +
+    "2026-12-02,双只款,6000,150,60,150,5\n" +
+    "2026-12-02,礼盒款,4000,80,50,0,0\n" +
+    "2026-12-03,单只款,10000,250,90,360,12\n" +
+    "2026-12-03,双只款,6000,150,60,150,5\n" +
+    "2026-12-03,礼盒款,4000,80,50,0,0\n" +
+    "2026-12-04,单只款,10000,250,90,360,12\n" +
+    "2026-12-04,双只款,6000,60,60,60,2\n" +
+    "2026-12-04,礼盒款,4000,80,50,0,0\n" +
+    "2026-12-05,单只款,10000,250,90,360,12\n" +
+    "2026-12-05,双只款,6000,60,60,60,2\n" +
+    "2026-12-05,礼盒款,4000,80,50,0,0\n" +
+    "2026-12-06,单只款,10000,250,90,360,12\n" +
+    "2026-12-06,双只款,6000,60,180,0,0\n" +
+    "2026-12-06,礼盒款,4000,80,50,0,0\n"
+  let insights = @lib.insights_csv(demo)
+  println("== 烧钱报警 ==")
+  println(@lib.alerts_to_markdown(insights))
+  println("\n== 素材/广告组排行榜 ==")
+  println(@lib.ranking_to_markdown(insights))
   for granularity in [@lib.Week, @lib.Month, @lib.Quarter, @lib.Year] {
-    let summary = @lib.summarize_csv(weekly, granularity)
+    let summary = @lib.summarize_csv(demo, granularity)
     println("\n== " + @lib.granularity_label(granularity) + "汇总 ==")
     println(@lib.summary_to_markdown(summary))
   }
-  println("\n== 周报汇总 JSON ==")
-  println(@lib.summary_to_json(@lib.summarize_csv(weekly, @lib.Week)))
 }

@@ -3,7 +3,7 @@
 ///   moon build --target js --release cmd/web
 /// The generated JS registers `globalThis.__admetricAnalyze(csvText)`
 /// which returns the JSON produced by the core library
-/// (validation issues + week/month/quarter/year summaries).
+/// (alerts, ranking, summaries, 待整理行; several files joined by a separator line merge first).
 /// web/index.html loads that script; all processing stays local.
 
 ///|
@@ -12,5 +12,5 @@ extern "js" fn register_analyze(f : (String) -> String) -> Unit =
 
 ///|
 fn main {
-  register_analyze(fn(csv) { @lib.analyze_csv_json(csv) })
+  register_analyze(fn(csv) { @lib.analyze_csvs_json(csv) })
 }
