@@ -6,7 +6,13 @@ import {
 }
 
 // Values
+pub fn alerts_to_markdown(Insights) -> String
+
+pub fn analyze_csv_json(String) -> String
+
 pub fn compute_metrics(Double, Double, Double, Double) -> Metrics
+
+pub fn detect_platform(String) -> String
 
 pub fn format_number(Double) -> String
 
@@ -16,9 +22,19 @@ pub fn granularity_name(Granularity) -> String
 
 pub fn group_metrics(GroupSummary) -> Metrics
 
+pub fn insights_csv(String) -> Insights
+
+pub fn insights_to_json(Insights) -> String
+
+pub fn merge_csvs(Array[String]) -> String
+
+pub fn normalize_csv(String) -> String
+
 pub fn parse_csv(String) -> Array[Array[String]]
 
 pub fn parse_number(String) -> Double?
+
+pub fn ranking_to_markdown(Insights) -> String
 
 pub fn report_summary(Report) -> String
 
@@ -39,8 +55,18 @@ pub fn within_tolerance(Double, Double, Double) -> Bool
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct Alert {
+  kind : String
+  group : String
+  date : String
+  message : String
+}
+
+type DayRow
+
 #derive(Eq, @debug.Debug)
-pub enum Granularity {
+pub(all) enum Granularity {
   Week
   Month
   Quarter
@@ -55,6 +81,12 @@ pub(all) struct GroupSummary {
   mut clicks : Double
   mut spend : Double
   mut revenue : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct Insights {
+  ranking : Array[RankEntry]
+  alerts : Array[Alert]
 }
 
 #derive(Eq, @debug.Debug)
@@ -73,6 +105,24 @@ pub(all) struct Metrics {
   cpc : Double?
   cpm : Double?
   roas : Double?
+}
+
+#derive(@debug.Debug)
+pub(all) struct RankEntry {
+  group : String
+  impressions : Double
+  clicks : Double
+  spend : Double
+  revenue : Double
+  conversions : Double
+  has_revenue : Bool
+  has_conversions : Bool
+  rank_ctr : Int32
+  rank_cpc : Int32
+  rank_roas : Int32
+  ctr_early : Double?
+  ctr_late : Double?
+  flags : Array[String]
 }
 
 #derive(@debug.Debug)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AdMetric Guard · 广告报表对数 + 周期汇总</title>
+<title>AdMetric Guard · 广告数据参谋：报警、排行榜、汇总</title>
 <style>
   :root{
     --bg:#f6f7f9; --card:#ffffff; --ink:#1a1d21; --muted:#6b7280;
@@ -55,6 +55,13 @@
   th{color:var(--muted);font-weight:600}
   tr.total td{font-weight:700;border-top:2px solid var(--line)}
   .note{color:var(--muted);font-size:12.5px;margin-top:18px}
+  .alerts{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+  @media (prefers-color-scheme: dark){ .alerts{border-color:#7f1d1d;background:#2a1215;color:#fca5a5} }
+  .alerts h2{font-size:16px;margin:0}
+  .alerts ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+  .alerts li{margin:5px 0}
+  td.flag{color:#b91c1c;font-weight:600;white-space:normal;min-width:180px}
+  @media (prefers-color-scheme: dark){ td.flag{color:#fca5a5} }
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -65,15 +72,15 @@
 <div class="wrap">
   <header>
     <h1>AdMetric Guard</h1>
-    <p>广告报表自动对数挑错 + 周 / 月 / 季 / 年汇总。文件只在你浏览器里处理，不上传。</p>
+    <p>拖入广告报表，先看烧钱报警和素材排行榜，再看周 / 月 / 季 / 年汇总。结论都按素材自己的数据算：衰退拿它自己前段和后段比，报警阈值相对它自己的历史和账户平均，不套固定话术；样本太小的只标数据不足，不下结论。文件只在你浏览器里处理，不上传。</p>
   </header>
 
   <div class="card">
     <div id="drop" role="button" tabindex="0" aria-label="选择或拖入 CSV 文件">
-      <div class="big">把广告报表 CSV 拖到这里</div>
-      <div class="small">或点击选择文件 · 支持中英文表头（日期/广告组/展示/点击/花费/收入）</div>
+      <div class="big">把广告报表 CSV 拖到这里（可多个一起拖）</div>
+      <div class="small">或点击选择文件 · Meta / TikTok / Google 导出自动识别合并，中英文表头都行</div>
     </div>
-    <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden">
+    <input type="file" id="file" accept=".csv,text/csv,text/plain" class="hidden" multiple>
     <div class="row">
       <button id="paste-toggle" type="button">粘贴报表文本</button>
       <button id="sample" type="button">用示例数据试一下</button>
@@ -86,7 +93,7 @@
 
   <div id="result"></div>
 
-  <p class="note">核心逻辑由 MoonBit 编写（质检 + 周期汇总），编译为 JS 在本地运行，与命令行版同一套代码。汇总前先挑错：空值、负数、展示为 0 却有点击等问题行不计入汇总，单独列出。</p>
+  <p class="note">核心逻辑由 MoonBit 编写（报警 + 排行榜 + 周期汇总），编译为 JS 在本地运行，与命令行版同一套代码。空值、重复行这类先自动整理：待整理行不计入汇总，单独列在最后，整理好再拖进来即可。</p>
 </div>
 <div class="toast" id="toast">已复制</div>
 
@@ -95,15 +102,25 @@
 (function(){
   "use strict";
   var SAMPLE = [
-    "date,campaign,impressions,clicks,spend,revenue",
-    "2026-12-01,单只款,10000,250,90,360",
-    "2026-12-01,双只款,6000,120,60,150",
-    "2026-12-02,单只款,8000,160,64,192",
-    "2026-12-02,双只款,5000,100,50,100",
-    "2026-12-03,单只款,9000,225,81,324",
-    "2026-12-03,双只款,,90,45,90",
-    "2026-12-06,单只款,12000,360,108,540",
-    "2026-12-06,双只款,7000,175,70,245"
+    "date,campaign,impressions,clicks,spend,revenue,conversions",
+    "2026-12-01,单只款,10000,250,90,360,12",
+    "2026-12-01,双只款,6000,150,60,150,5",
+    "2026-12-01,礼盒款,4000,80,50,0,0",
+    "2026-12-02,单只款,10000,250,90,360,12",
+    "2026-12-02,双只款,6000,150,60,150,5",
+    "2026-12-02,礼盒款,4000,80,50,0,0",
+    "2026-12-03,单只款,10000,250,90,360,12",
+    "2026-12-03,双只款,6000,150,60,150,5",
+    "2026-12-03,礼盒款,4000,80,50,0,0",
+    "2026-12-04,单只款,10000,250,90,360,12",
+    "2026-12-04,双只款,6000,60,60,60,2",
+    "2026-12-04,礼盒款,4000,80,50,0,0",
+    "2026-12-05,单只款,10000,250,90,360,12",
+    "2026-12-05,双只款,6000,60,60,60,2",
+    "2026-12-05,礼盒款,4000,80,50,0,0",
+    "2026-12-06,单只款,10000,250,90,360,12",
+    "2026-12-06,双只款,6000,60,180,0,0",
+    "2026-12-06,礼盒款,4000,80,50,0,0"
   ].join("\n");
   var PERIODS = [
     ["week","周报汇总"],["month","月报汇总"],
@@ -178,21 +195,46 @@
     try { out = JSON.parse(window.__admetricAnalyze(csv)); }
     catch(e){ showToast("分析失败：文件格式可能不对"); return; }
 
-    var issues = out.summaries.week.data.issues || [];
-    var skipped = out.summaries.week.data.skipped_rows || 0;
     var html = "";
+    var insights = out.insights.data;
 
-    if (issues.length){
-      html += '<div class="issues warn"><h2>质检发现 ' + issues.length + ' 处问题'
-        + (skipped ? '，' + skipped + ' 行未计入汇总' : '') + '</h2><ul>'
-        + issues.map(function(i){
-            return "<li>第 " + i.row + " 行：" + esc(i.message) + "</li>";
-          }).join("")
-        + "</ul></div>";
+    // 1) Burn alerts first: what needs action today.
+    html += '<section class="card alerts"><div class="summary-head"><h2>烧钱报警'
+      + (insights.alerts.length ? '（' + insights.alerts.length + ' 条）' : '')
+      + '</h2><div class="row" style="margin:0">'
+      + '<button type="button" data-copy-alerts="1">复制报警</button></div></div>';
+    if (insights.alerts.length){
+      html += "<ul>" + insights.alerts.map(function(a){
+        return "<li>" + esc(a.message) + "</li>";
+      }).join("") + "</ul>";
     } else {
-      html += '<div class="issues ok"><h2>质检通过，未发现问题行</h2></div>';
+      html += '<p style="margin:8px 0 0">暂无报警，花费和点击成本都在正常范围。</p>';
     }
+    html += "</section>";
 
+    // 2) Creative / ad-group ranking with fatigue and no-return flags.
+    var rankHeaders = ["名次","广告组/素材","展示","点击","花费","收入","点击率","每次点击成本","收入回报","提醒"];
+    html += '<section class="card summary"><div class="summary-head"><h2>素材/广告组排行榜</h2>'
+      + '<div class="row" style="margin:0">'
+      + '<button type="button" data-copy-ranking="1">复制排行榜</button></div></div>'
+      + '<div class="table-scroll"><table><thead><tr>'
+      + rankHeaders.map(function(h){ return "<th>" + h + "</th>"; }).join("")
+      + "</tr></thead><tbody>"
+      + insights.ranking.map(function(e, idx){
+          var cells = [String(idx+1), e.group, fmtInt(e.impressions), fmtInt(e.clicks),
+            e.spend.toFixed(2), e.revenue.toFixed(2),
+            fmtPct(e.ctr) + "（第" + e.rank_ctr + "）",
+            fmt2(e.cpc) + "（第" + e.rank_cpc + "）",
+            fmt2(e.roas) + "（第" + e.rank_roas + "）"];
+          return "<tr>" + cells.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("")
+            + (e.flags.length
+                ? '<td class="flag">' + esc(e.flags.join("；")) + "</td>"
+                : "<td>—</td>")
+            + "</tr>";
+        }).join("")
+      + "</tbody></table></div></section>";
+
+    // 3) Period summaries.
     PERIODS.forEach(function(p){
       var key = p[0], label = p[1];
       var data = out.summaries[key].data;
@@ -212,7 +254,31 @@
         + "</tbody></table></div></section>";
     });
 
+    // 4) Rows set aside for tidying, last and in neutral words.
+    var issues = out.summaries.week.data.issues || [];
+    var skipped = out.summaries.week.data.skipped_rows || 0;
+    if (issues.length){
+      html += '<div class="issues warn"><h2>待整理行 ' + issues.length + ' 处'
+        + (skipped ? '，' + skipped + ' 行未计入汇总' : '') + '</h2><ul>'
+        + issues.map(function(i){
+            return "<li>第 " + i.row + " 行：" + esc(friendlyIssue(i)) + "</li>";
+          }).join("")
+        + "</ul></div>";
+    } else {
+      html += '<div class="issues ok"><h2>自动整理完成，全部行已整理入表</h2></div>';
+    }
+
     result.innerHTML = html;
+    result.querySelectorAll("[data-copy-alerts]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        copyText(out.insights.alerts_markdown, "报警已复制");
+      });
+    });
+    result.querySelectorAll("[data-copy-ranking]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        copyText(out.insights.ranking_markdown, "排行榜已复制");
+      });
+    });
     result.querySelectorAll("[data-copy-md]").forEach(function(btn){
       btn.addEventListener("click", function(){
         copyText(out.summaries[btn.getAttribute("data-copy-md")].markdown, "Markdown 已复制");
@@ -227,19 +293,44 @@
     result.scrollIntoView({behavior:"smooth", block:"start"});
   }
 
-  function readFile(file){
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(){ analyze(String(reader.result)); };
-    reader.onerror = function(){ showToast("文件读取失败"); };
-    reader.readAsText(file);
+  function friendlyIssue(i){
+    var map = {
+      missing_value: i.field + " 这一格是空的，先放一边待整理",
+      missing_column: "没找到广告组这一列，全部行先归到一组",
+      duplicate_group_date: "同一广告组同一天有多行，汇总时已合并计算",
+      negative_value: i.field + " 是负数，先放一边待整理",
+      invalid_number: i.field + " 不是数字格式，先放一边待整理",
+      invalid_date: "日期格式没认出来，先放一边待整理",
+      clicks_without_impressions: "有点击但展示为 0，先放一边待整理",
+      metric_mismatch: i.field + " 与重算结果不一致，以重算为准"
+    };
+    return map[i.kind] || i.message;
+  }
+
+  function readFiles(files){
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var texts = new Array(list.length);
+    var done = 0;
+    list.forEach(function(file, idx){
+      var reader = new FileReader();
+      reader.onload = function(){
+        texts[idx] = String(reader.result);
+        done += 1;
+        if (done === list.length){
+          analyze(texts.join("\n@@@ADMETRIC_FILE@@@\n"));
+        }
+      };
+      reader.onerror = function(){ showToast("文件读取失败"); };
+      reader.readAsText(file);
+    });
   }
 
   drop.addEventListener("click", function(){ fileInput.click(); });
   drop.addEventListener("keydown", function(e){
     if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
   });
-  fileInput.addEventListener("change", function(){ readFile(fileInput.files[0]); });
+  fileInput.addEventListener("change", function(){ readFiles(fileInput.files); });
   ["dragenter","dragover"].forEach(function(ev){
     drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
   });
@@ -247,8 +338,8 @@
     drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
   });
   drop.addEventListener("drop", function(e){
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) readFile(f);
+    var fs = e.dataTransfer && e.dataTransfer.files;
+    if (fs && fs.length) readFiles(fs);
     else if (e.dataTransfer) analyze(e.dataTransfer.getData("text"));
   });
 
