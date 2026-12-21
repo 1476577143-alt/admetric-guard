@@ -30,12 +30,12 @@ fn column_aliases(field : String) -> Array[String] {
       ]
     "campaign" =>
       [
-        "campaign", "campaign name", "ad group", "adgroup", "ad group name", "ad set name",
+        "keyword", "search term", "search keyword", "关键词", "搜索词", "campaign", "campaign name", "ad group", "adgroup", "ad group name", "ad set name",
         "adset name", "group", "ad name", "product name", "session campaign",
-        "sponsored campaign", "keyword", "search term", "search keyword",
+        "sponsored campaign",
         "广告组", "广告组名称", "广告系列", "广告系列名称", "系列名称",
         "广告计划", "广告计划名称", "推广计划", "推广计划名称", "计划名称",
-        "计划", "广告名称", "推广单元", "单元名称", "关键词", "搜索词",
+        "计划", "广告名称", "推广单元", "单元名称",
         "商品名称", "宝贝名称", "笔记标题", "直播间名称",
       ]
     "impressions" =>
@@ -143,13 +143,18 @@ fn header_key(s : String) -> String {
 /// single place column recognition happens; validator and summary
 /// call it too, so every feature understands the same exports.
 fn field_column(headers : Array[String], field : String) -> Int32 {
-  let aliases = column_aliases(field).map(fn(a) { header_key(a) })
-  let mut i = 0
-  while i < headers.length() {
-    if aliases.contains(header_key(headers[i])) {
-      return i
+  // Alias priority beats column order: a search export carries
+  // both 推广计划 and 关键词, and the keyword is the unit judged.
+  let keys = headers.map(fn(h) { header_key(h) })
+  for alias in column_aliases(field) {
+    let key = header_key(alias)
+    let mut i = 0
+    while i < keys.length() {
+      if keys[i] == key {
+        return i
+      }
+      i += 1
     }
-    i += 1
   }
   -1
 }
@@ -312,6 +317,21 @@ fn normalize_csv_as(
   let extra_cols = extra_fields.map(fn(f) { field_column(headers, f) })
   let profile = platform_profile(platform)
   let currency = detect_currency(input, platform)
+  // Already-canonical input (a merged table) carries its own
+  // platform/currency/category per row; keep them instead of
+  // re-detecting from the generic canonical headers.
+  let platform_col = column_index(
+    headers.map(fn(h) { lower(trim_field(h)) }),
+    ["platform"],
+  )
+  let currency_col = column_index(
+    headers.map(fn(h) { lower(trim_field(h)) }),
+    ["currency"],
+  )
+  let category_col = column_index(
+    headers.map(fn(h) { lower(trim_field(h)) }),
+    ["category"],
+  )
   // Reported metric columns only under their exact short names:
   // platform CTR/CPC definitions differ (all clicks vs link clicks),
   // so comparing those would produce false mismatches.
@@ -354,9 +374,21 @@ fn normalize_csv_as(
       spend_text,
       if revenue_col >= 0 { cell(row, revenue_col) } else { "" },
       if conversions_col >= 0 { cell(row, conversions_col) } else { "" },
-      platform,
-      currency,
-      profile.category,
+      if platform_col >= 0 && cell(row, platform_col) != "" {
+        cell(row, platform_col)
+      } else {
+        platform
+      },
+      if currency_col >= 0 && cell(row, currency_col) != "" {
+        cell(row, currency_col)
+      } else {
+        currency
+      },
+      if category_col >= 0 && cell(row, category_col) != "" {
+        cell(row, category_col)
+      } else {
+        profile.category
+      },
       if orders_col >= 0 { cell(row, orders_col) } else { "" },
     ]
     out.write_char('\n')

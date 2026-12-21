@@ -21,10 +21,17 @@ pub(all) enum Granularity {
 pub(all) struct GroupSummary {
   period : String
   group : String
+  platform : String
+  currency : String
+  category : String
   mut impressions : Double
   mut clicks : Double
   mut spend : Double
   mut revenue : Double
+  mut orders : Double
+  mut add_to_cart : Double
+  mut favorites : Double
+  mut interactions : Double
 } derive(Debug)
 
 ///|
@@ -70,6 +77,13 @@ pub fn summarize_csv(
   let clicks_col = field_column(headers, "clicks")
   let spend_col = field_column(headers, "spend")
   let revenue_col = field_column(headers, "revenue")
+  let orders_col = field_column(headers, "orders")
+  let cart_col = field_column(headers, "add_to_cart")
+  let favorites_col = field_column(headers, "favorites")
+  let interactions_col = field_column(headers, "interactions")
+  let platform_col = exact_col(headers, "platform")
+  let currency_col = exact_col(headers, "currency")
+  let category_col = exact_col(headers, "category")
   if group_col < 0 {
     issues.push({
       row: 1,
@@ -127,11 +141,22 @@ pub fn summarize_csv(
           } else {
             seen_group_dates.push(group_date)
           }
-          let bucket = find_bucket(groups, period_key, group_name)
+          let bucket = find_bucket(
+            groups,
+            period_key,
+            group_name,
+            cell(row, platform_col),
+            cell(row, currency_col),
+            cell(row, category_col),
+          )
           bucket.impressions += imp
           bucket.clicks += clk
           bucket.spend += sp
           bucket.revenue += rev
+          bucket.orders += optional_number(row, orders_col)
+          bucket.add_to_cart += optional_number(row, cart_col)
+          bucket.favorites += optional_number(row, favorites_col)
+          bucket.interactions += optional_number(row, interactions_col)
         }
       }
       _ => skipped += 1
@@ -178,27 +203,56 @@ pub fn summary_to_markdown(report : SummaryReport) -> String {
     "| 时间段 | 广告组 | 展示 | 点击 | 花费 | 收入 | 点击率 | 每次点击成本 | 千次展示成本 | 收入回报 |\n",
   )
   out.write_string("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n")
-  let mut total_imp = 0.0
-  let mut total_clk = 0.0
-  let mut total_sp = 0.0
-  let mut total_rev = 0.0
   for group in report.groups {
-    total_imp += group.impressions
-    total_clk += group.clicks
-    total_sp += group.spend
-    total_rev += group.revenue
     out.write_string(markdown_row(group.period, group.group, group))
     out.write_char('\n')
   }
-  let total : GroupSummary = {
-    period: "合计",
-    group: "",
-    impressions: total_imp,
-    clicks: total_clk,
-    spend: total_sp,
-    revenue: total_rev,
+  // Totals are per currency: CNY and USD are never added together.
+  let currencies : Array[String] = []
+  for group in report.groups {
+    if !currencies.contains(group.currency) {
+      currencies.push(group.currency)
+    }
   }
-  out.write_string(markdown_row("合计", "", total))
+  for currency in currencies {
+    let total : GroupSummary = {
+      period: "合计",
+      group: "",
+      platform: "",
+      currency,
+      category: "",
+      impressions: 0.0,
+      clicks: 0.0,
+      spend: 0.0,
+      revenue: 0.0,
+      orders: 0.0,
+      add_to_cart: 0.0,
+      favorites: 0.0,
+      interactions: 0.0,
+    }
+    for group in report.groups {
+      if group.currency == currency {
+        total.impressions += group.impressions
+        total.clicks += group.clicks
+        total.spend += group.spend
+        total.revenue += group.revenue
+        total.orders += group.orders
+        total.add_to_cart += group.add_to_cart
+        total.favorites += group.favorites
+        total.interactions += group.interactions
+      }
+    }
+    let label = if currencies.length() <= 1 || currency == "" {
+      "合计"
+    } else {
+      "合计（" + currency + "）"
+    }
+    out.write_string(markdown_row(label, "", total))
+    out.write_char('\n')
+  }
+  if currencies.length() > 1 {
+    out.write_string("\n人民币与美元分开合计，不混算。")
+  }
   if report.skipped_rows > 0 {
     out.write_string(
       "\n\n自动整理：" +
@@ -252,6 +306,20 @@ pub fn summary_to_json(report : SummaryReport) -> String {
     out.write_string(format_number(group.spend))
     out.write_string(",\"revenue\":")
     out.write_string(format_number(group.revenue))
+    out.write_string(",\"platform\":")
+    out.write_string(json_string(group.platform))
+    out.write_string(",\"currency\":")
+    out.write_string(json_string(group.currency))
+    out.write_string(",\"category\":")
+    out.write_string(json_string(group.category))
+    out.write_string(",\"orders\":")
+    out.write_string(format_number(group.orders))
+    out.write_string(",\"add_to_cart\":")
+    out.write_string(format_number(group.add_to_cart))
+    out.write_string(",\"favorites\":")
+    out.write_string(format_number(group.favorites))
+    out.write_string(",\"interactions\":")
+    out.write_string(format_number(group.interactions))
     out.write_string(",\"ctr\":")
     out.write_string(json_metric(metrics.ctr))
     out.write_string(",\"cpc\":")
@@ -383,6 +451,18 @@ fn escape_pipe(s : String) -> String {
 ///|
 /// A numeric cell usable for totals: present, parseable, non-negative.
 /// The validator has already recorded the matching issue.
+fn optional_number(row : Array[String], col : Int) -> Double {
+  if col < 0 || cell(row, col) == "" {
+    0.0
+  } else {
+    match usable_number(row, col) {
+      Some(v) => v
+      None => 0.0
+    }
+  }
+}
+
+///|
 fn usable_number(row : Array[String], col : Int) -> Double? {
   if col < 0 {
     return None
@@ -398,19 +478,30 @@ fn find_bucket(
   groups : Array[GroupSummary],
   period : String,
   group : String,
+  platform : String,
+  currency : String,
+  category : String,
 ) -> GroupSummary {
   for bucket in groups {
-    if bucket.period == period && bucket.group == group {
+    if bucket.period == period && bucket.group == group &&
+      bucket.platform == platform && bucket.currency == currency {
       return bucket
     }
   }
   let bucket : GroupSummary = {
     period,
     group,
+    platform,
+    currency,
+    category,
     impressions: 0.0,
     clicks: 0.0,
     spend: 0.0,
     revenue: 0.0,
+    orders: 0.0,
+    add_to_cart: 0.0,
+    favorites: 0.0,
+    interactions: 0.0,
   }
   groups.push(bucket)
   bucket
