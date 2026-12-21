@@ -42,12 +42,12 @@ pub fn validate_csv(input : String, tolerance~ : Double = 0.01) -> Report {
     })
     return { total_rows: 0, issues }
   }
-  let headers = rows[0].map(fn(h) { lower(trim_field(h)) })
-  let date_col = column_index(headers, ["date", "day", "日期"])
-  let impressions_col = column_index(headers, ["impressions", "impr", "展示", "展示量"])
-  let clicks_col = column_index(headers, ["clicks", "点击", "点击量"])
-  let spend_col = column_index(headers, ["spend", "cost", "花费", "消耗"])
-  let revenue_col = column_index(headers, ["revenue", "收入", "转化价值"])
+  let headers = rows[0]
+  let date_col = field_column(headers, "date")
+  let impressions_col = field_column(headers, "impressions")
+  let clicks_col = field_column(headers, "clicks")
+  let spend_col = field_column(headers, "spend")
+  let revenue_col = field_column(headers, "revenue")
   let required = [
     ("date", date_col),
     ("impressions", impressions_col),
@@ -128,7 +128,9 @@ pub fn validate_csv(input : String, tolerance~ : Double = 0.01) -> Report {
     )
     let clicks = numeric_cell(row, clicks_col, "clicks", row_no, issues)
     let spend = numeric_cell(row, spend_col, "spend", row_no, issues)
-    let revenue = if revenue_col >= 0 {
+    // Revenue is optional: an absent column or empty cell means
+    // "not tracked", not a data error.
+    let revenue = if revenue_col >= 0 && cell(row, revenue_col) != "" {
       numeric_cell(row, revenue_col, "revenue", row_no, issues)
     } else {
       Some(0.0)
@@ -241,7 +243,7 @@ fn check_metric(
   row_no : Int,
   issues : Array[Issue],
 ) -> Unit {
-  let col = column_index(headers, [name])
+  let col = column_index(headers.map(fn(h) { lower(trim_field(h)) }), [name])
   if col < 0 {
     return
   }

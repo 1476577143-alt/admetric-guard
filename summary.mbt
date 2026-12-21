@@ -63,18 +63,13 @@ pub fn summarize_csv(
   if rows.length() == 0 {
     return { granularity, groups, issues, skipped_rows: 0 }
   }
-  let headers = rows[0].map(fn(h) { lower(trim_field(h)) })
-  let date_col = column_index(headers, ["date", "day", "日期"])
-  let group_col = column_index(headers, [
-    "campaign", "campaign_name", "ad_group", "adgroup", "ad_group_name",
-    "group", "广告组", "广告组名称", "广告系列", "系列名称",
-  ])
-  let impressions_col = column_index(headers, [
-    "impressions", "impr", "展示", "展示量",
-  ])
-  let clicks_col = column_index(headers, ["clicks", "点击", "点击量"])
-  let spend_col = column_index(headers, ["spend", "cost", "花费", "消耗"])
-  let revenue_col = column_index(headers, ["revenue", "收入", "转化价值"])
+  let headers = rows[0]
+  let date_col = field_column(headers, "date")
+  let group_col = field_column(headers, "campaign")
+  let impressions_col = field_column(headers, "impressions")
+  let clicks_col = field_column(headers, "clicks")
+  let spend_col = field_column(headers, "spend")
+  let revenue_col = field_column(headers, "revenue")
   if group_col < 0 {
     issues.push({
       row: 1,
@@ -106,7 +101,7 @@ pub fn summarize_csv(
     let impressions = usable_number(row, impressions_col)
     let clicks = usable_number(row, clicks_col)
     let spend = usable_number(row, spend_col)
-    let revenue = if revenue_col < 0 {
+    let revenue = if revenue_col < 0 || cell(row, revenue_col) == "" {
       Some(0.0)
     } else {
       usable_number(row, revenue_col)
