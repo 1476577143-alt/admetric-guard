@@ -94,3 +94,34 @@ test "insights work on a merged multi-platform table" {
   assert_true(json.contains("\"alerts\""))
   assert_true(json.contains("\"rank_roas\":1"))
 }
+
+///|
+test "small samples are marked 数据不足 instead of judged" {
+  let csv =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,新素材,300,9,30,0,0\n" +
+    "2026-12-02,新素材,300,3,30,0,0\n" +
+    "2026-12-01,主力款,20000,500,180,720,24\n" +
+    "2026-12-02,主力款,20000,500,180,720,24\n"
+  let insights = insights_csv(csv)
+  let small = insights.ranking.filter(fn(e) { e.group == "新素材" })[0]
+  assert_true(small.flags.any(fn(f) { f.contains("数据不足") }))
+  assert_true(!small.flags.any(fn(f) { f.contains("衰退") }))
+  assert_true(!small.flags.any(fn(f) { f.contains("花钱无") }))
+}
+
+///|
+test "alert thresholds are relative to the account, not fixed amounts" {
+  // A tiny account: doubling from 2 to 4 is below its own average
+  // day once the main group is counted, so no burn alert fires.
+  let csv =
+    "date,campaign,impressions,clicks,spend,revenue,conversions\n" +
+    "2026-12-01,小测试,2000,50,2,8,1\n" +
+    "2026-12-02,小测试,2000,50,4,16,2\n" +
+    "2026-12-01,主力款,20000,500,180,720,24\n" +
+    "2026-12-02,主力款,20000,500,180,720,24\n"
+  let insights = insights_csv(csv)
+  assert_true(
+    !insights.alerts.any(fn(a) { a.kind == "spend_spike" }),
+  )
+}

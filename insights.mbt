@@ -191,9 +191,21 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
     // for the comparison to mean anything.
     let (ctr_early, ctr_late) = ctr_halves(mine)
     let flags : Array[String] = []
+    // Small samples get no verdict: with too few impressions or
+    // clicks, any rate is noise. Say so instead of concluding.
+    let data_insufficient = impressions < 1000.0 || clicks < 20.0
+    if data_insufficient {
+      flags.push(
+        "数据不足：展示 " +
+        format_number(impressions) +
+        "、点击 " +
+        format_number(clicks) +
+        "，样本太小，暂不下结论",
+      )
+    }
     match (ctr_early, ctr_late) {
       (Some(early), Some(late)) =>
-        if early > 0.0 && late <= early * 0.7 {
+        if !data_insufficient && early > 0.0 && late <= early * 0.7 {
           flags.push(
             "衰退预警：点击率从 " +
             percent_text(Some(early)) +
@@ -204,10 +216,11 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
         }
       _ => ()
     }
-    if spend > 0.0 && has_revenue && revenue == 0.0 {
+    if !data_insufficient && spend > 0.0 && has_revenue && revenue == 0.0 {
       flags.push("花钱无收入：已花费 " + format_fixed(spend, 2) + "，收入为 0")
     }
-    if spend > 0.0 && has_conversions && conversions == 0.0 {
+    if !data_insufficient && spend > 0.0 && has_conversions &&
+      conversions == 0.0 {
       flags.push(
         "花钱无加购/转化：已花费 " + format_fixed(spend, 2) + "，加购/转化 为 0",
       )
@@ -336,20 +349,47 @@ fn ctr_halves(mine : Array[DayRow]) -> (Double?, Double?) {
 }
 
 ///|
-/// Burn alerts, per group per day, compared with the group's
-/// previous reported day:
-/// - spend at least doubled (and up by at least 20) -> 花费翻倍
-/// - click cost up at least 50% with enough clicks -> 点击成本暴涨
-/// - spend of at least 20 with no revenue / no conversions that
-///   day -> 只花钱不出单
+/// Burn alerts, per group per day. Every threshold is relative,
+/// never an absolute fixed amount: a day is compared with the
+/// group's own previous reported day and with the account's own
+/// average day, so the same rules work for a 50/day account and a
+/// 5000/day account. Every alert carries its numbers.
+/// - spend at least doubled vs own previous day and at least the
+///   account average daily spend -> 花费翻倍
+/// - click cost up at least 50% vs own previous day and above the
+///   account average click cost (enough clicks both days, else the
+///   sample is too small to judge) -> 点击成本暴涨
+/// - a day spending at least half the account average day with no
+///   revenue / no conversions -> 只花钱不出单
 fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
   let alerts : Array[Alert] = []
+  // Account baselines from this very export.
+  let mut account_spend = 0.0
+  let mut account_clicks = 0.0
+  let mut group_days = 0
+  for name in group_names(rows) {
+    for day in daily_totals(rows_of(rows, name)) {
+      account_spend += day.spend
+      account_clicks += day.clicks
+      group_days += 1
+    }
+  }
+  let avg_daily_spend = if group_days > 0 {
+    account_spend / group_days.to_double()
+  } else {
+    0.0
+  }
+  let avg_cpc = if account_clicks > 0.0 {
+    account_spend / account_clicks
+  } else {
+    0.0
+  }
   for name in group_names(rows) {
     let mine = daily_totals(rows_of(rows, name))
     let mut i = 0
     while i < mine.length() {
       let today = mine[i]
-      if today.spend >= 20.0 &&
+      if today.spend >= avg_daily_spend * 0.5 && today.spend > 0.0 &&
         ((today.has_revenue && today.revenue == 0.0) ||
         (today.has_conversions && today.conversions == 0.0)) {
         alerts.push({
@@ -362,13 +402,15 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
           today.date +
           " 花费 " +
           format_fixed(today.spend, 2) +
-          "，收入和加购/转化都是 0，建议检查落地页或暂停",
+          "（账户平均每天每组花费 " +
+          format_fixed(avg_daily_spend, 2) +
+          "），收入和加购/转化都是 0，建议检查落地页或暂停",
         })
       }
       if i > 0 {
         let prev = mine[i - 1]
         if prev.spend > 0.0 && today.spend >= prev.spend * 2.0 &&
-          today.spend - prev.spend >= 20.0 {
+          today.spend >= avg_daily_spend {
           alerts.push({
             kind: "spend_spike",
             group: name,
@@ -383,13 +425,16 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
             format_fixed(prev.spend, 2) +
             " 的 " +
             format_fixed(today.spend / prev.spend, 1) +
-            " 倍，确认是不是预算或出价被改动",
+            " 倍（账户平均每天每组花费 " +
+            format_fixed(avg_daily_spend, 2) +
+            "），确认是不是预算或出价被改动",
           })
         }
         if prev.clicks >= 10.0 && today.clicks >= 10.0 {
           let prev_cpc = prev.spend / prev.clicks
           let today_cpc = today.spend / today.clicks
-          if prev_cpc > 0.0 && today_cpc >= prev_cpc * 1.5 {
+          if prev_cpc > 0.0 && today_cpc >= prev_cpc * 1.5 &&
+            today_cpc > avg_cpc {
             alerts.push({
               kind: "cpc_spike",
               group: name,
@@ -404,7 +449,9 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
               format_fixed(prev_cpc, 2) +
               " 涨了 " +
               format_fixed((today_cpc / prev_cpc - 1.0) * 100.0, 0) +
-              "%",
+              "%（账户平均每次点击 " +
+              format_fixed(avg_cpc, 2) +
+              "）",
             })
           }
         }
