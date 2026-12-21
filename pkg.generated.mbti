@@ -10,6 +10,12 @@ pub fn compute_metrics(Double, Double, Double, Double) -> Metrics
 
 pub fn format_number(Double) -> String
 
+pub fn granularity_label(Granularity) -> String
+
+pub fn granularity_name(Granularity) -> String
+
+pub fn group_metrics(GroupSummary) -> Metrics
+
 pub fn parse_csv(String) -> Array[Array[String]]
 
 pub fn parse_number(String) -> Double?
@@ -17,6 +23,12 @@ pub fn parse_number(String) -> Double?
 pub fn report_summary(Report) -> String
 
 pub fn report_to_json(Report) -> String
+
+pub fn summarize_csv(String, Granularity) -> SummaryReport
+
+pub fn summary_to_json(SummaryReport) -> String
+
+pub fn summary_to_markdown(SummaryReport) -> String
 
 pub fn trim_field(String) -> String
 
@@ -27,6 +39,24 @@ pub fn within_tolerance(Double, Double, Double) -> Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub enum Granularity {
+  Week
+  Month
+  Quarter
+  Year
+}
+
+#derive(@debug.Debug)
+pub(all) struct GroupSummary {
+  period : String
+  group : String
+  mut impressions : Double
+  mut clicks : Double
+  mut spend : Double
+  mut revenue : Double
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Issue {
   row : Int32
@@ -49,6 +79,14 @@ pub(all) struct Metrics {
 pub(all) struct Report {
   total_rows : Int32
   issues : Array[Issue]
+}
+
+#derive(@debug.Debug)
+pub(all) struct SummaryReport {
+  granularity : Granularity
+  groups : Array[GroupSummary]
+  issues : Array[Issue]
+  skipped_rows : Int32
 }
 
 // Type aliases
