@@ -230,12 +230,20 @@ pub fn summary_to_markdown(report : SummaryReport) -> String {
       favorites: 0.0,
       interactions: 0.0,
     }
+    let has_ad_platform = report.groups.any(fn(g) {
+      g.currency == currency && g.platform != "Shopify" && g.platform != ""
+    })
     for group in report.groups {
       if group.currency == currency {
         total.impressions += group.impressions
         total.clicks += group.clicks
         total.spend += group.spend
-        total.revenue += group.revenue
+        // Store sales (Shopify) are not added into attributed
+        // revenue: the same order may already be claimed by an
+        // ad platform. They are reported separately via MER.
+        if !(has_ad_platform && group.platform == "Shopify") {
+          total.revenue += group.revenue
+        }
         total.orders += group.orders
         total.add_to_cart += group.add_to_cart
         total.favorites += group.favorites
@@ -252,6 +260,17 @@ pub fn summary_to_markdown(report : SummaryReport) -> String {
   }
   if currencies.length() > 1 {
     out.write_string("\n人民币与美元分开合计，不混算。")
+  }
+  let platform_names : Array[String] = []
+  for group in report.groups {
+    if group.platform != "" && !platform_names.contains(group.platform) {
+      platform_names.push(group.platform)
+    }
+  }
+  if platform_names.length() > 1 {
+    out.write_string(
+      "\n注：合计收入为各广告平台归因收入之和，同一订单可能被多个平台重复归因，不等同店铺实际销售额；店铺销售额与 MER 见总览。",
+    )
   }
   out.write_string(
     "\n口径：周报按周一至周日（跨月周归入周一所在周），" +

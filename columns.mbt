@@ -59,7 +59,7 @@ fn column_aliases(field : String) -> Array[String] {
       ]
     "revenue" =>
       [
-        "revenue", "conversion value", "conversions value", "total conversion value",
+        "revenue", "conv value", "conversion value", "conversions value", "total conversion value",
         "purchase conversion value", "purchases conversion value", "gmv",
         "7 day total sales", "total sales", "sales amount", "收入", "转化价值",
         "购买转化价值", "总收入", "成交金额", "总成交金额", "交易额",
@@ -96,12 +96,16 @@ fn column_aliases(field : String) -> Array[String] {
         "video views", "live views", "视频播放量", "播放量", "播放次数",
         "直播观看人数", "观看人数", "直播间观看人数",
       ]
+    "video_2s" =>
+      ["video_2s", "2-second video views", "2秒播放量", "2s播放量"]
     "video_3s" =>
       [
-        "video_3s", "video 3s", "6-second video views", "3-second video views",
+        "video_3s", "video 3s", "3-second video views",
         "video views at 3 seconds", "3秒播放量", "3s播放量", "3秒播放次数",
         "3秒完播量",
       ]
+    "video_6s" =>
+      ["video_6s", "6-second video views", "6秒播放量", "6s播放量"]
     "video_complete" =>
       [
         "video_complete", "video complete", "video completions",
@@ -269,6 +273,8 @@ pub fn normalize_csv(input : String) -> String {
 pub fn merge_csvs(inputs : Array[String]) -> String {
   let out = StringBuilder()
   out.write_string(canonical_header())
+  // Exact-duplicate removal happens in analyze.mbt, which counts
+  // and reports removed rows instead of dropping them silently.
   for input in inputs {
     let normalized = normalize_csv_as(input, detect_platform(input), true)
     let rows = parse_csv(normalized)
@@ -284,7 +290,7 @@ pub fn merge_csvs(inputs : Array[String]) -> String {
 
 ///|
 fn canonical_header() -> String {
-  "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts"
+  "date,campaign,impressions,clicks,spend,revenue,conversions,platform,currency,category,orders,add_to_cart,favorites,interactions,video_views,video_3s,video_complete,checkouts,video_2s,video_6s"
 }
 
 ///|
@@ -314,7 +320,7 @@ fn normalize_csv_as(
   let conversions_col = field_column(headers, "conversions")
   let extra_fields = [
     "add_to_cart", "favorites", "interactions", "video_views", "video_3s",
-    "video_complete", "checkouts",
+    "video_complete", "checkouts", "video_2s", "video_6s",
   ]
   let extra_cols = extra_fields.map(fn(f) { field_column(headers, f) })
   let profile = platform_profile(platform)

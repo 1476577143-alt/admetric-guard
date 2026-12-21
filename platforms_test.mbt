@@ -93,8 +93,8 @@ test "each platform has its own focus and primary metric" {
   assert_eq(platform_profile("巨量千川").primary_metric, "deal_cost")
   assert_eq(platform_profile("小红书聚光").primary_metric, "interaction_rate")
   assert_eq(platform_profile("Amazon Ads").primary_metric, "acos")
-  assert_eq(platform_profile("Shopify").primary_metric, "order_conversion_rate")
-  assert_eq(platform_profile("Meta").primary_metric, "funnel_purchase_rate")
+  assert_eq(platform_profile("Shopify").primary_metric, "orders_per_session")
+  assert_eq(platform_profile("Meta").primary_metric, "purchase_roas")
 }
 
 ///|
@@ -129,7 +129,7 @@ test "xiaohongshu judges interactions and seeding, not just clicks" {
   assert_true(
     insights.ranking[1].flags.any(fn(f) { f.contains("花钱无互动收藏") }),
   )
-  assert_true(ranking_to_markdown(insights).contains("互动收藏率"))
+  assert_true(ranking_to_markdown(insights).contains("互动率（收藏单列）"))
 }
 
 ///|
@@ -173,7 +173,7 @@ test "meta flags the funnel break, amazon flags sales share" {
     "2026-12-02,Single,20000,500,200,100,0,0,0\n"
   let meta_insights = insights_csv(meta)
   assert_true(
-    meta_insights.ranking[0].flags.any(fn(f) { f.contains("漏斗断在结账") }),
+    meta_insights.ranking[0].flags.any(fn(f) { f.contains("事件漏斗提示") && f.contains("未必同一批用户") }),
   )
   let amazon =
     "Date,Campaign Name,Impressions,Clicks,Spend,7 Day Total Sales,7 Day Total Orders (#),Total Advertising Cost of Sales (ACOS)\n" +
@@ -204,7 +204,7 @@ test "shopify watches order conversion and order drops, not ad spend" {
   let insights = insights_csv(csv)
   assert_eq(insights.platforms[0].platform, "Shopify")
   assert_true(insights.alerts.any(fn(a) { a.kind == "orders_drop" }))
-  assert_true(ranking_to_markdown(insights).contains("订单转化率"))
+  assert_true(ranking_to_markdown(insights).contains("订单数/会话数"))
 }
 
 ///|

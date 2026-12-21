@@ -69,7 +69,7 @@ pub fn platform_profile(name : String) -> PlatformProfile {
         name,
         category: "种草投流",
         currency: "CNY",
-        focus: "看互动、收藏与种草转化：先看笔记有没有被收藏互动，再看互动到转化的比例",
+        focus: "看互动率与种草转化：互动量通常已包含收藏，收藏单列展示、不与互动相加，避免重复计算",
         primary_metric: "interaction_rate",
       }
     "百度营销" =>
@@ -109,15 +109,15 @@ pub fn platform_profile(name : String) -> PlatformProfile {
         name,
         category: "海外信息流",
         currency: "USD",
-        focus: "看完整漏斗：链接点击→加购→发起结账→购买，哪一环断了先修哪一环",
-        primary_metric: "funnel_purchase_rate",
+        focus: "销售目标先看 Purchase ROAS 与 Cost per Purchase（购买成本）和购买量；加购→结账→购买是事件计数、未必同一批用户，只作辅助诊断",
+        primary_metric: "purchase_roas",
       }
     "TikTok Ads" | "TikTok" =>
       {
         name: "TikTok Ads",
         category: "海外短视频投流",
         currency: "USD",
-        focus: "看视频播放、3 秒/完播与转化：播放高转化低先查落地页，完播掉先换素材开头",
+        focus: "看视频播放与转化：按报表实际列看 2 秒/6 秒播放率与完播率（无对应字段不判断，不套 3 秒标准）；播放高转化低先查落地页",
         primary_metric: "video_conversion_rate",
       }
     "Google Ads" | "Google" =>
@@ -125,7 +125,7 @@ pub fn platform_profile(name : String) -> PlatformProfile {
         name: "Google Ads",
         category: "搜索广告",
         currency: "USD",
-        focus: "按关键词/广告组看点击成本和点击到转化的转化率；贵词无转化先降价或暂停",
+        focus: "完整支持 Search 关键词报表（按关键词看点击成本与转化率，官方转化率=转化/可追踪转化的互动，报表以点击近似）；Shopping/Performance Max/Display/Video 先做基础汇总",
         primary_metric: "keyword_conversion_rate",
       }
     "Amazon Ads" =>
@@ -157,8 +157,8 @@ pub fn platform_profile(name : String) -> PlatformProfile {
         name,
         category: "独立站",
         currency: "USD",
-        focus: "看订单转化：访问到订单的转化率、订单数和客单价；流量没掉订单掉了先查结账环节",
-        primary_metric: "order_conversion_rate",
+        focus: "看订单数/会话数（每百次会话订单数，不等同 Shopify 官方店铺转化率）、订单数和客单价；流量没掉订单掉了先查结账环节",
+        primary_metric: "orders_per_session",
       }
     _ =>
       {

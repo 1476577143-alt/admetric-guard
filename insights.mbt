@@ -34,6 +34,8 @@ pub(all) struct RankEntry {
   video_3s : Double
   video_complete : Double
   checkouts : Double
+  video_2s : Double
+  video_6s : Double
   has_revenue : Bool
   has_conversions : Bool
   has_orders : Bool
@@ -98,6 +100,8 @@ struct DayRow {
   video_3s : Double
   video_complete : Double
   checkouts : Double
+  video_2s : Double
+  video_6s : Double
 }
 
 ///|
@@ -106,6 +110,19 @@ struct DayRow {
 /// `platforms` carries the per-platform blocks, `ranking`/`alerts`
 /// are the same entries concatenated platform by platform.
 pub fn insights_csv(input : String) -> Insights {
+  insights_csv_with_targets(input, 0.0, 0.0)
+}
+
+///|
+/// Same as insights_csv, with user-set target CPA / target ROAS
+/// (0 = unset). Burn alerts then grade zero-return spend by how
+/// many target CPAs it has consumed; without a target they fall
+/// back to the platform's own historical baseline and say so.
+pub fn insights_csv_with_targets(
+  input : String,
+  target_cpa : Double,
+  target_roas : Double,
+) -> Insights {
   let rows = usable_rows(normalize_csv(input))
   let platforms : Array[PlatformInsights] = []
   let ranking : Array[RankEntry] = []
@@ -114,8 +131,8 @@ pub fn insights_csv(input : String) -> Insights {
     let mine = rows.filter(fn(r) { platform_key_of(r) == key })
     let first = mine[0]
     let profile = platform_profile(first.platform)
-    let block_ranking = build_ranking(mine)
-    let block_alerts = build_alerts(mine)
+    let block_ranking = build_ranking(mine, target_cpa, target_roas)
+    let block_alerts = build_alerts(mine, target_cpa, target_roas)
     platforms.push({
       platform: first.platform,
       currency: first.currency,
@@ -180,6 +197,8 @@ fn usable_rows(canonical : String) -> Array[DayRow] {
   let video_3s_col = field_column(headers, "video_3s")
   let complete_col = field_column(headers, "video_complete")
   let checkouts_col = field_column(headers, "checkouts")
+  let video_2s_col = field_column(headers, "video_2s")
+  let video_6s_col = field_column(headers, "video_6s")
   let platform_col = exact_col(headers, "platform")
   let currency_col = exact_col(headers, "currency")
   let category_col = exact_col(headers, "category")
@@ -255,6 +274,8 @@ fn usable_rows(canonical : String) -> Array[DayRow] {
             video_3s: optional(row, video_3s_col),
             video_complete: optional(row, complete_col),
             checkouts: optional(row, checkouts_col),
+            video_2s: optional(row, video_2s_col),
+            video_6s: optional(row, video_6s_col),
           })
         }
       _ => ()
@@ -311,25 +332,29 @@ fn focus_metric(entry : RankEntry) -> (String, Double?, Bool, Bool) {
     "live_conversion_rate" =>
       ("直播观看转化率", ratio(conv, entry.video_views), true, true)
     "interaction_rate" =>
+      // 互动量通常已包含收藏：只用互动量算互动率，收藏单列，
+      // 不相加，避免重复计算。无互动列时才用收藏近似。
       (
-        "互动收藏率",
-        ratio(entry.interactions + entry.favorites, entry.impressions),
+        "互动率（收藏单列）",
+        ratio(
+          if entry.interactions > 0.0 {
+            entry.interactions
+          } else {
+            entry.favorites
+          },
+          entry.impressions,
+        ),
         true,
         true,
       )
     "keyword_conversion_rate" =>
       ("关键词转化率", ratio(conv, entry.clicks), true, true)
-    "funnel_purchase_rate" =>
-      if entry.add_to_cart > 0.0 {
-        ("加购到购买率", ratio(conv, entry.add_to_cart), true, true)
-      } else {
-        ("结账到购买率", ratio(conv, entry.checkouts), true, true)
-      }
+    "purchase_roas" => ("Purchase ROAS", ratio(entry.revenue, entry.spend), true, false)
     "video_conversion_rate" =>
       ("播放转化率", ratio(conv, entry.video_views), true, true)
     "acos" => ("广告销售占比ACOS", ratio(entry.spend, entry.revenue), false, true)
-    "order_conversion_rate" =>
-      ("订单转化率", ratio(entry.orders, entry.impressions), true, true)
+    "orders_per_session" =>
+      ("订单数/会话数", ratio(entry.orders, entry.impressions), true, true)
     _ =>
       (
         if entry.platform == "淘宝万相台" || entry.platform == "京东京准通" ||
@@ -348,13 +373,58 @@ fn focus_metric(entry : RankEntry) -> (String, Double?, Bool, Bool) {
 ///|
 fn focus_text(entry : RankEntry) -> String {
   let (label, value, _, is_percent) = focus_metric(entry)
-  label +
-  " " +
-  (if is_percent { percent_text(value) } else { fixed_text(value) })
+  let main = label +
+    " " +
+    (if is_percent { percent_text(value) } else { fixed_text(value) })
+  let conv = if entry.conversions > 0.0 {
+    entry.conversions
+  } else {
+    entry.orders
+  }
+  match entry.platform {
+    "Meta" => {
+      // Cost per Purchase alongside ROAS; cart->purchase is an
+      // auxiliary event-count diagnostic, never the ranking basis.
+      let mut text = main
+      if conv > 0.0 {
+        text += " · Cost per Purchase " + format_fixed(entry.spend / conv, 2)
+      }
+      if entry.add_to_cart > 0.0 {
+        text +=
+          " · 加购到购买率(辅助,事件计数) " +
+          percent_text(Some(conv / entry.add_to_cart))
+      }
+      text
+    }
+    "TikTok Ads" | "TikTok" => {
+      let mut text = main
+      if entry.video_views > 0.0 && entry.video_6s > 0.0 {
+        text +=
+          " · 6秒播放率 " + percent_text(Some(entry.video_6s / entry.video_views))
+      }
+      if entry.video_views > 0.0 && entry.video_2s > 0.0 {
+        text +=
+          " · 2秒播放率 " + percent_text(Some(entry.video_2s / entry.video_views))
+      }
+      if entry.video_views > 0.0 && entry.video_complete > 0.0 {
+        text +=
+          " · 完播率 " +
+          percent_text(Some(entry.video_complete / entry.video_views))
+      }
+      text
+    }
+    "小红书聚光" =>
+      main + " · 收藏 " + format_number(entry.favorites) + "（不与互动相加）"
+    _ => main
+  }
 }
 
 ///|
-fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
+fn build_ranking(
+  rows : Array[DayRow],
+  target_cpa : Double,
+  target_roas : Double,
+) -> Array[RankEntry] {
   let entries : Array[RankEntry] = []
   for name in group_names(rows) {
     let mine = rows_of(rows, name)
@@ -371,6 +441,8 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
     let mut video_3s = 0.0
     let mut video_complete = 0.0
     let mut checkouts = 0.0
+    let mut video_2s = 0.0
+    let mut video_6s = 0.0
     let mut has_revenue = false
     let mut has_conversions = false
     let mut has_orders = false
@@ -388,6 +460,8 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
       video_3s += row.video_3s
       video_complete += row.video_complete
       checkouts += row.checkouts
+      video_2s += row.video_2s
+      video_6s += row.video_6s
       has_revenue = has_revenue || row.has_revenue
       has_conversions = has_conversions || row.has_conversions
       has_orders = has_orders || row.has_orders
@@ -412,6 +486,8 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
       video_3s,
       video_complete,
       checkouts,
+      video_2s,
+      video_6s,
       has_revenue,
       has_conversions,
       has_orders,
@@ -439,6 +515,8 @@ fn build_ranking(rows : Array[DayRow]) -> Array[RankEntry] {
         has_orders,
         ctr_early,
         ctr_late,
+        target_cpa,
+        target_roas,
       ),
     }
     entries.push(entry)
@@ -539,6 +617,8 @@ fn platform_flags(
   has_orders : Bool,
   ctr_early : Double?,
   ctr_late : Double?,
+  target_cpa : Double,
+  target_roas : Double,
 ) -> Array[String] {
   let flags : Array[String] = []
   let data_insufficient = impressions < 1000.0 || clicks < 20.0
@@ -577,26 +657,46 @@ fn platform_flags(
         }
       _ => ()
     }
-    // Hook decay: 3-second viewing rate, first half vs second half.
-    let (hook_early, hook_late) = ratio_halves(
-      mine,
-      fn(r) { r.video_3s },
-      fn(r) { r.video_views },
-      1000.0,
-      50.0,
-    )
-    match (hook_early, hook_late) {
-      (Some(early), Some(late)) =>
-        if early > 0.0 && late <= early * 0.7 {
-          flags.push(
-            "开头衰退：3秒播放率从 " +
-            percent_text(Some(early)) +
-            " 掉到 " +
-            percent_text(Some(late)) +
-            "，建议先换素材开头再观察",
-          )
-        }
-      _ => ()
+    // Hook decay by the platform's own viewing metric: TikTok
+    // reports 2s/6s views (no 3s standard there), domestic video
+    // reports 3s. No matching column -> no judgement at all.
+    let is_tiktok = platform == "TikTok Ads" || platform == "TikTok"
+    let has_6s = mine.any(fn(r) { r.video_6s > 0.0 })
+    let has_2s = mine.any(fn(r) { r.video_2s > 0.0 })
+    let (hook_label, hook_num) : (String, (DayRow) -> Double) = if is_tiktok {
+      if has_6s {
+        ("6秒播放率", fn(r : DayRow) { r.video_6s })
+      } else if has_2s {
+        ("2秒播放率", fn(r : DayRow) { r.video_2s })
+      } else {
+        ("", fn(r : DayRow) { 0.0 })
+      }
+    } else {
+      ("3秒播放率", fn(r : DayRow) { r.video_3s })
+    }
+    if hook_label != "" {
+      let (hook_early, hook_late) = ratio_halves(
+        mine,
+        hook_num,
+        fn(r) { r.video_views },
+        1000.0,
+        50.0,
+      )
+      match (hook_early, hook_late) {
+        (Some(early), Some(late)) =>
+          if early > 0.0 && late <= early * 0.7 {
+            flags.push(
+              "开头衰退：" +
+              hook_label +
+              "从 " +
+              percent_text(Some(early)) +
+              " 掉到 " +
+              percent_text(Some(late)) +
+              "，建议先换素材开头再观察",
+            )
+          }
+        _ => ()
+      }
     }
   }
   let deals = if orders > 0.0 { orders } else { conversions }
@@ -664,16 +764,16 @@ fn platform_flags(
     "Meta" => {
       if add_to_cart > 0.0 && checkouts == 0.0 {
         flags.push(
-          "漏斗断在结账：加购 " +
+          "事件漏斗提示（事件计数，未必同一批用户）：加购事件 " +
           format_number(add_to_cart) +
-          "，发起结账为 0",
+          "，发起结账事件为 0，先核对结账事件回传与承接",
         )
       }
       if checkouts > 0.0 && deals == 0.0 {
         flags.push(
-          "漏斗断在购买：发起结账 " +
+          "事件漏斗提示（事件计数，未必同一批用户）：发起结账事件 " +
           format_number(checkouts) +
-          "，购买为 0，先查支付与运费",
+          "，购买事件为 0，先查支付、运费与购买事件回传",
         )
       }
       if spend > 0.0 && has_revenue && revenue == 0.0 {
@@ -715,6 +815,26 @@ fn platform_flags(
           "花钱无加购/转化：已花费 " + format_fixed(spend, 2) + "，加购/转化 为 0",
         )
       }
+    }
+  }
+  let target_conv = if conversions > 0.0 { conversions } else { orders }
+  if target_cpa > 0.0 && target_conv >= 10.0 && spend > 0.0 {
+    let cpa = spend / target_conv
+    if cpa > target_cpa * 1.5 {
+      flags.push(
+        "高于目标CPA：实际 " + format_fixed(cpa, 2) + "，是目标 " +
+        format_fixed(target_cpa, 2) + " 的 " +
+        format_fixed(cpa / target_cpa, 1) + " 倍",
+      )
+    }
+  }
+  if target_roas > 0.0 && spend > 0.0 && has_revenue {
+    let roas = revenue / spend
+    if roas < target_roas {
+      flags.push(
+        "低于目标ROAS：实际 " + format_fixed(roas, 2) +
+        "，目标 " + format_fixed(target_roas, 2),
+      )
     }
   }
   flags
@@ -851,7 +971,11 @@ fn daily_cost(row : DayRow) -> (String, Double) {
       ("单均花费", deals)
     "Amazon Ads" => ("单均广告花费", row.orders)
     "百度营销" | "Google Ads" | "Google" => ("关键词点击成本", row.clicks)
-    "小红书聚光" => ("互动成本", row.interactions + row.favorites)
+    "小红书聚光" =>
+      (
+        "互动成本",
+        if row.interactions > 0.0 { row.interactions } else { row.favorites },
+      )
     "Meta" => ("购买成本", conv)
     "巨量引擎" | "磁力引擎" | "腾讯广告" | "TikTok Ads" | "TikTok" =>
       ("转化成本", conv)
@@ -894,7 +1018,11 @@ fn no_return_phrase(platform : String) -> String {
 /// own average day; the cost being watched is the platform's own
 /// (成交成本/单均花费/关键词点击成本/...). Shopify has no ad
 /// spend, so it watches order drops instead.
-fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
+fn build_alerts(
+  rows : Array[DayRow],
+  target_cpa : Double,
+  target_roas : Double,
+) -> Array[Alert] {
   let alerts : Array[Alert] = []
   if rows.length() == 0 {
     return alerts
@@ -1082,10 +1210,16 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
         (run_end - run_start + 1).to_string() +
         " 天"
       }
+      // With a target CPA, grade by target multiples consumed
+      // (1x observe / 2x warn / 3x urgent). Without one, fall back
+      // to the historical baseline and say so in the message.
       // One zero day is usually attribution delay; alert only on
       // 2+ consecutive days or a cumulatively large spend.
-      if run_end - run_start + 1 >= 2 ||
-        run_spend >= avg_daily_spend * 2.0 {
+      let target_hit = target_cpa > 0.0 && run_spend >= target_cpa
+      if target_hit ||
+        (target_cpa <= 0.0 &&
+          (run_end - run_start + 1 >= 2 ||
+            run_spend >= avg_daily_spend * 2.0)) {
         alerts.push({
         kind: "spend_no_return",
         group: name,
@@ -1099,9 +1233,32 @@ fn build_alerts(rows : Array[DayRow]) -> Array[Alert] {
         span +
         " 共花费 " +
         format_fixed(run_spend, 2) +
-        "（本平台平均每天每组花费 " +
-        format_fixed(avg_daily_spend, 2) +
-        "）；已考虑单日归因延迟，建议核对承接页与归因窗口后再决定观察、降预算或暂停",
+        (if target_cpa > 0.0 {
+          let multiple = run_spend / target_cpa
+          let level = if multiple >= 3.0 {
+            "🔴 紧急"
+          } else if multiple >= 2.0 {
+            "🟠 警告"
+          } else {
+            "🟡 观察"
+          }
+          "，已消耗目标CPA（" +
+          format_fixed(target_cpa, 2) +
+          "）的 " +
+          format_fixed(multiple, 1) +
+          " 倍 " +
+          level
+        } else {
+          "（未设置目标CPA，按历史基线判断：本平台平均每天每组花费 " +
+          format_fixed(avg_daily_spend, 2) +
+          "）"
+        }) +
+        (if target_roas > 0.0 {
+          "；目标ROAS " + format_fixed(target_roas, 2) + "，当前无回报"
+        } else {
+          ""
+        }) +
+        "；近期转化可能尚未完整回传，建议核对承接页与归因窗口后再决定观察、降预算或暂停",
         })
       }
       run_start = run_end + 1
@@ -1137,6 +1294,8 @@ fn daily_totals(mine : Array[DayRow]) -> Array[DayRow] {
           video_3s: d.video_3s + row.video_3s,
           video_complete: d.video_complete + row.video_complete,
           checkouts: d.checkouts + row.checkouts,
+          video_2s: d.video_2s + row.video_2s,
+          video_6s: d.video_6s + row.video_6s,
         }
         merged = true
       }
@@ -1361,6 +1520,10 @@ fn ranking_json(ranking : Array[RankEntry]) -> String {
     out.write_string(format_number(entry.video_complete))
     out.write_string(",\"checkouts\":")
     out.write_string(format_number(entry.checkouts))
+    out.write_string(",\"video_2s\":")
+    out.write_string(format_number(entry.video_2s))
+    out.write_string(",\"video_6s\":")
+    out.write_string(format_number(entry.video_6s))
     out.write_string(",\"ctr\":")
     out.write_string(json_metric(metrics.ctr))
     out.write_string(",\"cpc\":")
