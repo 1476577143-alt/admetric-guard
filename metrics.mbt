@@ -11,7 +11,7 @@ pub(all) struct Metrics {
   cpc : Double?
   cpm : Double?
   roas : Double?
-} derive(Eq, Show)
+} derive(Eq, Debug)
 
 ///|
 /// CTR = clicks / impressions, CPC = spend / clicks,
